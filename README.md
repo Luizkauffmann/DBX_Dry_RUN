@@ -26,7 +26,7 @@ Import this repo as a Git folder and run, with widgets `catalog` / `schema` (def
 
 1. `notebooks/00_setup.py` — schema + volume
 2. `notebooks/01_generate_sources.py` — six source tables with ingestion tags and a PCI column mask
-3. `notebooks/02_feature_store.py` — variable registry + point-in-time feature table (543k authorizations)
+3. `notebooks/02_feature_store.py` — variable registry + point-in-time feature table (547k authorizations)
 4. `notebooks/03_build_abt.py` — the ABT (same widgets as the app's ABT Builder)
 5. `notebooks/04_binning_scorecard.py` — screening, optbinning, scorecards A/B, strategy table, app bundle, MLflow/UC registration
 6. `notebooks/05_production_mapping.py` — run the same feature SQL against an Oracle-named production schema through a mapping view; expect **0** differing rows
@@ -41,7 +41,7 @@ python src/riskbricks/app_bundle.py /tmp/rb_out app/static/data/demo.json
 python scripts/build_standalone.py                          # refresh docs/index.html
 ```
 
-Local results (synthetic): 543,657 authorizations, 360,097 in the Mastercard 60-day ABT, 0.31% fraud.
+Local results (synthetic): 546,535 authorizations, 360,097 in the Mastercard 60-day ABT, 0.31% fraud.
 Model A (card-not-present) out-of-time Gini ≈ 0.82; Model B (card-present) ≈ 0.87.
 Data includes look-alike legitimate behaviour and "low and slow" fraud, so models are good but not perfect.
 
