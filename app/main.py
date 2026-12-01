@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 ROOT = pathlib.Path(__file__).parent / "static"
 MOCK = os.getenv("MOCK_MODE", "true").lower() == "true"
-CATALOG, SCHEMA = os.getenv("RB_CATALOG", "main"), os.getenv("RB_SCHEMA", "riskbricks_demo")
+CATALOG, SCHEMA = os.getenv("RB_CATALOG", "workspace"), os.getenv("RB_SCHEMA", "riskbricks_demo")
 app = FastAPI(title="RiskBricks")
 
 

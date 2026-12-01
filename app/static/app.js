@@ -5,7 +5,7 @@
 const TABS = [
   ["sources", "Data Sources"], ["variables", "Variable Builder"], ["abt", "ABT Builder"],
   ["fe", "Feature Engineering"], ["model", "Scorecard"], ["deploy", "Strategy & Deploy"]];
-const SCHEMA = "main.riskbricks_demo";
+const SCHEMA = "workspace.riskbricks_demo";
 const S = {
   tab: "sources", done: {}, profiled: false, selSources: new Set(), openSource: "card_authorizations",
   generated: [], current: null,

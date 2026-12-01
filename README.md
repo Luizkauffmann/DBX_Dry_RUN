@@ -22,7 +22,7 @@ All data is synthetic.
 
 ## Build the data on Databricks
 
-Import this repo as a Git folder and run, with widgets `catalog` / `schema` (default `main.riskbricks_demo`):
+Import this repo as a Git folder and run, with widgets `catalog` / `schema` (default `workspace.riskbricks_demo`):
 
 1. `notebooks/00_setup.py` — schema + volume
 2. `notebooks/01_generate_sources.py` — six source tables with ingestion tags and a PCI column mask

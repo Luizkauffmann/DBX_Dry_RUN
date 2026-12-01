@@ -4,7 +4,7 @@
 # MAGIC The app's ABT Builder passes these widgets: population filters, observation window, performance window, OOT split.
 
 # COMMAND ----------
-for k, v in {"catalog": "main", "schema": "riskbricks_demo", "networks": "Mastercard", "channels": "CNP,CP",
+for k, v in {"catalog": "workspace", "schema": "riskbricks_demo", "networks": "Mastercard", "channels": "CNP,CP",
              "obs_start": "2026-06-01", "obs_end": "2026-10-31", "oot_start": "2026-09-01",
              "perf_days": "60", "data_cutoff": "2026-12-01", "abt_name": "abt_payment_fraud_mc_60d"}.items():
     dbutils.widgets.text(k, v)

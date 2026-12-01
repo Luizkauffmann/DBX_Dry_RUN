@@ -6,7 +6,7 @@
 # MAGIC Here we generate them synthetically and tag each table with how it would arrive.
 
 # COMMAND ----------
-dbutils.widgets.text("catalog", "main")
+dbutils.widgets.text("catalog", "workspace")
 dbutils.widgets.text("schema", "riskbricks_demo")
 dbutils.widgets.text("n_customers", "6000")
 catalog, schema = dbutils.widgets.get("catalog"), dbutils.widgets.get("schema")

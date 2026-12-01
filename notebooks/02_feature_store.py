@@ -6,7 +6,7 @@
 # MAGIC Same SQL for training and production; only the source mapping changes (see notebook 05).
 
 # COMMAND ----------
-dbutils.widgets.text("catalog", "main")
+dbutils.widgets.text("catalog", "workspace")
 dbutils.widgets.text("schema", "riskbricks_demo")
 catalog, schema = dbutils.widgets.get("catalog"), dbutils.widgets.get("schema")
 import sys, os, json

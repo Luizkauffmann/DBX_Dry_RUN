@@ -6,7 +6,7 @@
 # MAGIC then run the **same** `build_feature_sql` and compare results row by row.
 
 # COMMAND ----------
-dbutils.widgets.text("catalog", "main")
+dbutils.widgets.text("catalog", "workspace")
 dbutils.widgets.text("schema", "riskbricks_demo")
 catalog, schema = dbutils.widgets.get("catalog"), dbutils.widgets.get("schema")
 import sys, os

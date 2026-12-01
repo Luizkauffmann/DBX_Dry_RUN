@@ -9,7 +9,7 @@
 # COMMAND ----------
 dbutils.library.restartPython()
 # COMMAND ----------
-dbutils.widgets.text("catalog", "main")
+dbutils.widgets.text("catalog", "workspace")
 dbutils.widgets.text("schema", "riskbricks_demo")
 dbutils.widgets.text("abt_name", "abt_payment_fraud_mc_60d")
 catalog, schema, abt_name = (dbutils.widgets.get(k) for k in ["catalog", "schema", "abt_name"])
