@@ -1,0 +1,10 @@
+command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+env:
+  - name: MOCK_MODE
+    value: "true"
+  - name: RB_CATALOG
+    value: "main"
+  - name: RB_SCHEMA
+    value: "riskbricks_demo"
+  # - name: DATABRICKS_WAREHOUSE_ID
+  #   valueFrom: sql-warehouse

@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskBricks — Fraud Decisioning Studio</title>
+<style>
+:root{
+  --blue:#1f5fbf; --blue-d:#174a96; --blue-l:#e8f0fe; --green:#2e7d32; --green-l:#e6f4ea;
+  --red:#d93025; --red-l:#fce8e6; --amber:#b06d00; --amber-l:#fdf3dc; --purple:#6b21a8; --purple-l:#f1e6fa;
+  --ink:#1f2937; --ink2:#4b5563; --ink3:#8a94a6; --line:#e3e6ec; --bg:#f1f3f6; --card:#fff; --brick:#e8552d;
+}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+
+.topbar{height:48px;display:flex;align-items:center;gap:14px;background:#fff;border-bottom:1px solid var(--line);padding-right:16px;position:sticky;top:0;z-index:20}
+.logo{width:48px;height:48px;background:var(--brick);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:.5px}
+.appname{font-size:17px;font-weight:600}
+.appname span{font-weight:400;color:var(--ink2);margin-left:6px;font-size:15px}
+.ctx{display:flex;gap:8px;margin-left:12px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--ink2);background:#fafbfc;white-space:nowrap}
+.pill.db{border-color:#f4c7b8;background:#fff6f2;color:#9a3412}
+.pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:6px;vertical-align:1px}
+.by{margin-left:auto;color:var(--ink3);font-size:12px}
+.by b{color:var(--ink)}
+
+.layout{display:flex;min-height:calc(100vh - 48px)}
+.side{width:228px;align-self:flex-start;flex:none;background:#fff;border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto}
+.proj{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.proj .badge{width:32px;height:32px;border-radius:8px;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.proj b{display:block;font-size:13px}.proj small{color:var(--ink3);font-size:11px}
+.side-h{font-size:10.5px;font-weight:700;color:var(--ink3);letter-spacing:.6px;margin:14px 0 6px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:6px;cursor:pointer;color:var(--ink2)}
+.steps li:hover{background:#f5f7fa}
+.steps li.on{background:var(--blue-l);color:var(--blue-d);font-weight:600}
+.steps .n{width:20px;height:20px;border-radius:50%;border:1.5px solid #c5ccd8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none}
+.steps li.done .n{background:var(--green);border-color:var(--green);color:#fff}
+.objs div{font-size:11.5px;padding:3px 0;color:var(--ink2);display:flex;gap:6px;align-items:baseline}
+.objs code{font-size:11px;color:var(--ink);word-break:break-all}
+.objs .k{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:3px;background:#eef1f5;color:var(--ink2);flex:none}
+.side-foot{margin-top:auto;padding-top:14px}
+.genie-note{font-size:11.5px;color:var(--ink2);background:#fff6f2;border:1px solid #f4d5c9;border-radius:8px;padding:9px}
+
+main{flex:1;min-width:0;padding:0 18px 40px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 -18px 16px;padding:0 18px;background:#fff;position:sticky;top:48px;z-index:10}
+.tabs button{border:0;background:none;padding:11px 14px;color:var(--ink2);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.tabs button .tn{display:inline-block;width:17px;height:17px;border-radius:50%;background:#eef1f5;font-size:10.5px;line-height:17px;text-align:center;margin-right:6px;color:var(--ink2)}
+.tabs button.on .tn{background:var(--blue);color:#fff}
+.tab{display:none}.tab.on{display:block}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:14.5px}
+.card .sub{color:var(--ink2);margin:0 0 12px;font-size:12.5px}
+.row{display:flex;gap:14px}.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lead{font-size:13px;color:var(--ink2);margin:2px 0 14px}
+.h1{font-size:18px;font-weight:650;margin:0}
+
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;color:var(--ink)}
+.btn:hover{background:#f6f7f9}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.p:hover{background:var(--blue-d)}
+.btn.g{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.btn.o{border-color:var(--blue);color:var(--blue);font-weight:600}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:3px}
+.inp,select.inp{border:1px solid #cfd5df;border-radius:6px;padding:6px 8px;background:#fff;width:100%}
+textarea.inp{resize:vertical}
+
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+.chip.vs{background:var(--purple-l);color:var(--purple)}
+.chip.s{background:var(--green-l);color:var(--green)}
+.chip.m{background:var(--blue-l);color:var(--blue)}
+.chip.w{background:var(--amber-l);color:var(--amber)}
+.chip.np{background:#eef0f3;color:#6b7280}
+.chip.stream{background:#e0f2fe;color:#0369a1}
+.chip.cdc{background:#f3e8ff;color:#7e22ce}
+.chip.batch{background:#fef3c7;color:#92400e}
+.chip.new{background:var(--brick);color:#fff}
+.flag{font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--amber-l);color:var(--amber)}
+.flag.r{background:var(--red-l);color:var(--red)}
+
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{text-align:left;font-weight:600;color:var(--ink2);padding:7px 8px;border-bottom:1px solid var(--line);background:#f8f9fb;white-space:nowrap}
+table.t td{white-space:nowrap;padding:6px 8px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+table.t tr.sel td{background:#f2f7ff}
+table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums}
+.ivbar{display:inline-block;height:4px;background:var(--blue);border-radius:2px;vertical-align:middle;margin-right:8px}
+
+pre.code{white-space:pre-wrap;word-break:break-word;background:#1e1e2e;color:#e4e4ef;border-radius:8px;padding:12px 14px;font-size:12px;overflow:auto;margin:0;max-height:320px;line-height:1.5}
+pre.code .kw{color:#c792ea}pre.code .s{color:#c3e88d}pre.code .n{color:#f78c6c}pre.code .c{color:#7f8aa3}
+
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:96px;text-align:center;background:#fff}
+.kpi b{display:block;font-size:20px;font-weight:650}
+.kpi small{color:var(--ink3);font-size:11px}
+.kpi.good b{color:var(--green)}.kpi.bad b{color:var(--red)}
+
+/* sources */
+.src-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.src{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer;position:relative}
+.src:hover{border-color:#b9c4d6}
+.src.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l)}
+.src.off{opacity:.55}
+.src .nm{font-weight:650;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.src .meta{font-size:11.5px;color:var(--ink2);margin-top:6px}
+.src .det{margin-top:8px;font-size:11.5px;background:#f7f9fc;border-radius:6px;padding:6px 8px;color:var(--ink2)}
+.src .det b{color:var(--ink)}
+.src .ck{position:absolute;top:10px;right:10px}
+.fresh{font-size:11px;color:var(--green);font-weight:600}
+
+/* genie */
+.genie{display:flex;gap:10px;align-items:flex-start}
+.genie .av{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#ff6a3d,#e8552d);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px}
+.bubble{background:#fff7f3;border:1px solid #f6d6c9;border-radius:10px;padding:10px 12px;flex:1}
+.prog div{font-size:12px;color:var(--ink2);padding:2px 0}
+.prog div.ok::before{content:"✓ ";color:var(--green);font-weight:700}
+.prog div.run::before{content:"◌ ";color:var(--brick)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ex button{border:1px dashed #c9d1de;background:#fafbfd;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink2)}
+.ex button:hover{border-color:var(--blue);color:var(--blue)}
+.lib div.it{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f0f2f5;font-size:12px}
+.lib code{font-size:11.5px}
+
+/* abt */
+.seg{display:inline-flex;border:1px solid #cfd5df;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 12px;border-right:1px solid #cfd5df}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--blue);color:#fff;font-weight:600}
+.checks label{display:inline-flex;gap:5px;align-items:center;margin-right:14px;font-size:12.5px}
+.joinviz{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.joinviz .box{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fafbfc}
+.joinviz .box b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.joinviz .arr{color:var(--ink3);font-size:11px;text-align:center}
+.bar{height:8px;background:#eef1f5;border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--blue)}
+
+/* charts */
+svg text{font-family:inherit}
+.chartbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.chartbox h4{margin:0 0 4px;font-size:12px;color:var(--ink2);font-weight:600}
+.cut{cursor:ew-resize}
+
+/* strategy tree */
+.tree{display:flex;gap:18px;align-items:stretch}
+.node{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-width:180px}
+.node.root{background:#f7f9fc}
+.node h5{margin:0 0 4px;font-size:12.5px}
+.node .cond{font-size:11.5px;color:var(--ink2);font-family:ui-monospace,Menlo,monospace}
+.outcome{display:flex;justify-content:space-between;align-items:center;border-radius:6px;padding:5px 8px;margin-top:6px;font-size:12px;font-weight:600}
+.outcome.dec{background:var(--red-l);color:var(--red)}
+.outcome.rev{background:var(--amber-l);color:var(--amber)}
+.outcome.app{background:var(--green-l);color:var(--green)}
+.slider{width:100%}
+.vline{width:2px;background:var(--line);margin:0 4px}
+.api-resp{min-height:160px}
+.big-dec{font-size:22px;font-weight:700}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:9px 16px;border-radius:8px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1}
+.note{font-size:11.5px;color:var(--ink3)}
+.muted{color:var(--ink3)}
+.right{text-align:right}
+.mt{margin-top:12px}.mb0{margin-bottom:0}
+.subtabs{display:flex;gap:4px;margin-bottom:12px}
+.subtabs button{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:6px 6px 0 0;color:var(--ink2)}
+.subtabs button.on{color:var(--blue);border-bottom-color:#fff;font-weight:600;box-shadow:inset 0 2px 0 var(--blue)}
+.toolbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.toolbar .grp{display:flex;flex-direction:column}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">RB</div>
+  <div class="appname">RiskBricks <span>Fraud Decisioning Studio</span></div>
+  <div class="ctx">
+    <span class="pill db"><span class="dot"></span>Databricks · <b id="ctx-schema">main.riskbricks_demo</b></span>
+    <span class="pill">Serverless SQL warehouse · running</span>
+    <span class="pill">Unity Catalog governed</span>
+  </div>
+  <div class="by">by <b>Solution Bricks</b> · Databricks partner</div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="proj">
+      <div class="badge">PF</div>
+      <div><b>Payment Fraud — Mastercard</b><small>Owner: risk_ds_team</small></div>
+    </div>
+    <div class="side-h">WORKFLOW</div>
+    <ol class="steps" id="steps"></ol>
+    <div class="side-h">ACTIVE OBJECTS</div>
+    <div class="objs" id="objs"></div>
+    <div class="side-foot">
+      <div class="genie-note"><b>Genie</b> writes the SQL. Databricks computes it. Unity Catalog governs it.</div>
+    </div>
+  </aside>
+
+  <main>
+    <nav class="tabs" id="tabs"></nav>
+    <section class="tab" id="tab-sources"></section>
+    <section class="tab" id="tab-variables"></section>
+    <section class="tab" id="tab-abt"></section>
+    <section class="tab" id="tab-fe"></section>
+    <section class="tab" id="tab-model"></section>
+    <section class="tab" id="tab-deploy"></section>
+  </main>
+</div>
+<div id="toast"></div>
+<script>window.DEMO_DATA = {"models": {"A": {"spec": {"device_age_days": {"type": "numerical", "splits": [2.7030556201934814, 224.22251892089844, 733.8726806640625], "cats": null, "labels": ["(-inf, 2.70)", "[2.70, 224.22)", "[224.22, 733.87)", "[733.87, inf)"], "woe": [-6.3825, 1.0177, 1.5768, 1.6732], "points": [179, 42, 31, 29], "missing_points": 61}, "is_new_device_30d": {"type": "numerical", "splits": [0.5], "cats": null, "labels": ["(-inf, 0.50)", "[0.50, inf)"], "woe": [1.49, -4.5153], "points": [54, 81], "missing_points": 61}, "cnt_cnp_small_10m": {"type": "numerical", "splits": [0.5, 1.5], "cats": null, "labels": ["(-inf, 0.50)", "[0.50, 1.50)", "[1.50, inf)"], "woe": [0.6623, -0.0921, -4.3921], "points": [52, 62, 115], "missing_points": 61}, "cnt_txn_1h": {"type": "numerical", "splits": [1.5, 2.5], "cats": null, "labels": ["(-inf, 1.50)", "[1.50, 2.50)", "[2.50, inf)"], "woe": [0.6138, -0.5457, -4.2283], "points": [64, 57, 34], "missing_points": 61}, "cnt_declines_24h": {"type": "numerical", "splits": [0.5], "cats": null, "labels": ["(-inf, 0.50)", "[0.50, inf)"], "woe": [0.4109, -3.0143], "points": [58, 77], "missing_points": 55}, "cnt_merchants_24h": {"type": "numerical", "splits": [1.5, 3.5, 5.5, 6.5], "cats": null, "labels": ["(-inf, 1.50)", "[1.50, 3.50)", "[3.50, 5.50)", "[5.50, 6.50)", "[6.50, inf)"], "woe": [0.9034, 0.2602, -0.6936, -2.1598, -4.302], "points": [53, 58, 66, 78, 95], "missing_points": 61}, "amount_usd": {"type": "numerical", "splits": [1.475000023841858, 2.8950001001358032, 3.4350000619888306, 4.9649999141693115], "cats": null, "labels": ["(-inf, 1.48)", "[1.48, 2.90)", "[2.90, 3.44)", "[3.44, 4.96)", "[4.96, inf)"], "woe": [-3.3527, -2.2916, -1.9408, -1.9216, 0.6629], "points": [78, 73, 71, 71, 57], "missing_points": 61}, "cnt_acct_changes_7d": {"type": "numerical", "splits": [0.5], "cats": null, "labels": ["(-inf, 0.50)", "[0.50, inf)"], "woe": [0.2883, -3.874], "points": [55, 130], "missing_points": 61}}, "name": "Model A \u2014 Card-not-present", "channel": "CNP", "screening": [{"name": "device_age_days", "type": "N", "iv": 6.0714, "gini": 0.7953, "missing": 0.0, "unique": 89366, "strength": "Very strong", "flags": ["very strong"]}, {"name": "is_new_device_30d", "type": "C", "iv": 4.6124, "gini": 0.7681, "missing": 0.0, "unique": 2, "strength": "Very strong", "flags": ["very strong"]}, {"name": "cnt_cnp_small_10m", "type": "N", "iv": 2.2898, "gini": 0.48, "missing": 0.0, "unique": 13, "strength": "Very strong", "flags": ["very strong"]}, {"name": "cnt_txn_1h", "type": "N", "iv": 1.9634, "gini": 0.4527, "missing": 0.0, "unique": 13, "strength": "Very strong", "flags": ["very strong"]}, {"name": "cnt_declines_24h", "type": "C", "iv": 1.6718, "gini": 0.3858, "missing": 0.4517, "unique": 7, "strength": "Very strong", "flags": ["very strong"]}, {"name": "cnt_merchants_24h", "type": "N", "iv": 1.4903, "gini": 0.4746, "missing": 0.0, "unique": 15, "strength": "Very strong", "flags": ["very strong"]}, {"name": "amount_usd", "type": "N", "iv": 1.3872, "gini": 0.4636, "missing": 0.0, "unique": 16838, "strength": "Very strong", "flags": ["very strong"]}, {"name": "cnt_acct_changes_7d", "type": "C", "iv": 1.037, "gini": 0.2491, "missing": 0.0, "unique": 3, "strength": "Very strong", "flags": ["very strong"]}, {"name": "foreign_ip_session_24h", "type": "C", "iv": 0.9644, "gini": 0.2359, "missing": 0.0, "unique": 2, "strength": "Very strong", "flags": ["very strong"]}, {"name": "mcc", "type": "C", "iv": 0.85, "gini": 0.4419, "missing": 0.0, "unique": 10, "strength": "Very strong", "flags": ["very strong"]}, {"name": "days_since_contact_change", "type": "N", "iv": 0.7858, "gini": 0.2379, "missing": 0.9867, "unique": 1192, "strength": "Very strong", "flags": ["very strong"]}, {"name": "hour_of_day", "type": "N", "iv": 0.6737, "gini": 0.3297, "missing": 0.0, "unique": 24, "strength": "Very strong", "flags": ["very strong"]}, {"name": "amt_ratio_mcc_90d", "type": "N", "iv": 0.4115, "gini": 0.2359, "missing": 0.1901, "unique": 72406, "strength": "Strong", "flags": []}, {"name": "sum_amt_24h", "type": "N", "iv": 0.1424, "gini": 0.1328, "missing": 0.0, "unique": 32275, "strength": "Medium", "flags": []}, {"name": "amt_zscore_90d", "type": "N", "iv": 0.1284, "gini": 0.0911, "missing": 0.0361, "unique": 86329, "strength": "Medium", "flags": []}, {"name": "tenure_months", "type": "N", "iv": 0.117, "gini": 0.1419, "missing": 0.0, "unique": 232, "strength": "Medium", "flags": []}, {"name": "utilization_30d", "type": "N", "iv": 0.1113, "gini": 0.0539, "missing": 0.3805, "unique": 9910, "strength": "Medium", "flags": []}, {"name": "cnt_failed_logins_24h", "type": "C", "iv": 0.0995, "gini": 0.048, "missing": 0.0, "unique": 3, "strength": "Weak", "flags": []}, {"name": "credit_limit", "type": "N", "iv": 0.0595, "gini": 0.1207, "missing": 0.0, "unique": 226, "strength": "Weak", "flags": []}, {"name": "device_emulator", "type": "C", "iv": 0.0, "gini": 0.0, "missing": 0.0, "unique": 2, "strength": "Not predictive", "flags": []}], "selected": ["device_age_days", "is_new_device_30d", "cnt_cnp_small_10m", "cnt_txn_1h", "cnt_declines_24h", "cnt_merchants_24h", "amount_usd", "cnt_acct_changes_7d"], "binning": {"device_age_days": {"optimal": [{"label": "(-inf, 2.70)", "count": 464, "events": 348, "nonevents": 116, "event_rate": 0.75, "woe": -6.3825, "iv": 4.90567}, {"label": "[2.70, 224.22)", "count": 16393, "events": 30, "nonevents": 16363, "event_rate": 0.00183, "woe": 1.0177, "iv": 0.11933}, {"label": "[224.22, 733.87)", "count": 50618, "events": 53, "nonevents": 50565, "event_rate": 0.00105, "woe": 1.5768, "iv": 0.70989}, {"label": "[733.87, inf)", "count": 22084, "events": 21, "nonevents": 22063, "event_rate": 0.00095, "woe": 1.6732, "iv": 0.33655}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [62.3714, 99.595, 124.6782, 146.7404, 169.6582, 190.7712, 212.6235, 235.5452, 258.6257, 281.7499, 304.424, 326.0057, 346.536, 367.6196, 389.9787, 412.3462, 433.6275, 455.6244, 478.7373, 502.8901, 527.4518, 551.8265, 576.4359, 600.5407, 624.3227, 646.7375, 668.5315, 690.0331, 710.757, 731.602, 751.7138, 772.8146, 792.854, 813.761, 835.6193, 855.8086, 877.8649, 899.7593, 926.8121], "n": [2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2238, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239, 2239], "e": [351, 3, 2, 2, 5, 2, 6, 7, 3, 0, 1, 1, 2, 5, 1, 4, 2, 3, 1, 3, 8, 0, 3, 2, 1, 0, 4, 2, 0, 5, 2, 3, 1, 0, 1, 0, 5, 2, 4, 5], "miss_n": 0, "miss_e": 0}, "splits": [2.7031, 224.2225, 733.8727]}, "is_new_device_30d": {"optimal": [{"label": "(-inf, 0.50)", "count": 88451, "events": 101, "nonevents": 88350, "event_rate": 0.00114, "woe": 1.49, "iv": 1.14442}, {"label": "[0.50, inf)", "count": 1108, "events": 351, "nonevents": 757, "event_rate": 0.31679, "woe": -4.5153, "iv": 3.46802}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0], "n": [0, 89559], "e": [0, 452], "miss_n": 0, "miss_e": 0}, "splits": [0.5]}, "cnt_cnp_small_10m": {"optimal": [{"label": "(-inf, 0.50)", "count": 84327, "events": 220, "nonevents": 84107, "event_rate": 0.00261, "woe": 0.6623, "iv": 0.30278}, {"label": "[0.50, 1.50)", "count": 4520, "events": 25, "nonevents": 4495, "event_rate": 0.00553, "woe": -0.0921, "iv": 0.00045}, {"label": "[1.50, inf)", "count": 712, "events": 207, "nonevents": 505, "event_rate": 0.29073, "woe": -4.3921, "iv": 1.98652}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0, 1.0], "n": [0, 84327, 5232], "e": [0, 220, 232], "miss_n": 0, "miss_e": 0}, "splits": [0.5, 1.5]}, "cnt_txn_1h": {"optimal": [{"label": "(-inf, 1.50)", "count": 84360, "events": 231, "nonevents": 84129, "event_rate": 0.00274, "woe": 0.6138, "iv": 0.26581}, {"label": "[1.50, 2.50)", "count": 4494, "events": 39, "nonevents": 4455, "event_rate": 0.00868, "woe": -0.5457, "iv": 0.0198}, {"label": "[2.50, inf)", "count": 705, "events": 182, "nonevents": 523, "event_rate": 0.25816, "woe": -4.2283, "iv": 1.67774}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [1.0, 2.0], "n": [0, 84360, 5199], "e": [0, 231, 221], "miss_n": 0, "miss_e": 0}, "splits": [1.5, 2.5]}, "cnt_declines_24h": {"optimal": [{"label": "(-inf, 0.50)", "count": 46834, "events": 157, "nonevents": 46677, "event_rate": 0.00335, "woe": 0.4109, "iv": 0.07251}, {"label": "[0.50, inf)", "count": 2274, "events": 213, "nonevents": 2061, "event_rate": 0.09367, "woe": -3.0143, "iv": 1.35072}, {"label": "Missing", "count": 40451, "events": 82, "nonevents": 40369, "event_rate": 0.00203, "woe": 0.9152, "iv": 0.24859}], "fine": {"type": "numerical", "edges": [0.0, 1.0], "n": [0, 46834, 2274], "e": [0, 157, 213], "miss_n": 40451, "miss_e": 82}, "splits": [0.5]}, "cnt_merchants_24h": {"optimal": [{"label": "(-inf, 1.50)", "count": 40464, "events": 83, "nonevents": 40381, "event_rate": 0.00205, "woe": 0.9034, "iv": 0.2435}, {"label": "[1.50, 3.50)", "count": 41076, "events": 160, "nonevents": 40916, "event_rate": 0.0039, "woe": 0.2602, "iv": 0.02737}, {"label": "[3.50, 5.50)", "count": 6967, "events": 70, "nonevents": 6897, "event_rate": 0.01005, "woe": -0.6936, "iv": 0.05373}, {"label": "[5.50, 6.50)", "count": 641, "events": 27, "nonevents": 614, "event_rate": 0.04212, "woe": -2.1598, "iv": 0.11413}, {"label": "[6.50, inf)", "count": 411, "events": 112, "nonevents": 299, "event_rate": 0.27251, "woe": -4.302, "iv": 1.05154}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [1.0, 2.0, 3.0, 4.0, 5.0], "n": [0, 40464, 28022, 13054, 5057, 2962], "e": [0, 83, 91, 69, 45, 164], "miss_n": 0, "miss_e": 0}, "splits": [1.5, 3.5, 5.5, 6.5]}, "amount_usd": {"optimal": [{"label": "(-inf, 1.48)", "count": 387, "events": 49, "nonevents": 338, "event_rate": 0.12661, "woe": -3.3527, "iv": 0.35074}, {"label": "[1.48, 2.90)", "count": 1528, "events": 73, "nonevents": 1455, "event_rate": 0.04777, "woe": -2.2916, "iv": 0.33269}, {"label": "[2.90, 3.44)", "count": 762, "events": 26, "nonevents": 736, "event_rate": 0.03412, "woe": -1.9408, "iv": 0.09561}, {"label": "[3.44, 4.96)", "count": 2508, "events": 84, "nonevents": 2424, "event_rate": 0.03349, "woe": -1.9216, "iv": 0.30483}, {"label": "[4.96, inf)", "count": 84374, "events": 220, "nonevents": 84154, "event_rate": 0.00261, "woe": 0.6629, "iv": 0.30339}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [3.14, 4.55, 5.96, 7.3, 8.61, 9.87, 11.09, 12.27, 13.46, 14.65, 15.86, 17.12, 18.44, 19.763, 21.17, 22.59, 24.09, 25.68, 27.45, 29.29, 31.23, 33.39, 35.77, 38.4, 41.07, 43.84, 46.8765, 50.17, 53.77, 57.69, 62.1, 67.064, 72.85, 80.01, 88.78, 100.96, 120.64, 157.621, 256.701], "n": [2235, 2227, 2251, 2236, 2240, 2232, 2239, 2250, 2235, 2238, 2242, 2239, 2229, 2253, 2232, 2241, 2243, 2239, 2236, 2242, 2232, 2239, 2236, 2242, 2240, 2241, 2243, 2233, 2243, 2238, 2241, 2240, 2238, 2238, 2239, 2238, 2241, 2240, 2239, 2239], "e": [131, 74, 27, 2, 0, 1, 0, 0, 3, 3, 0, 2, 0, 4, 2, 2, 1, 2, 5, 2, 4, 6, 4, 2, 8, 7, 5, 3, 7, 3, 4, 8, 9, 2, 8, 13, 13, 24, 36, 25], "miss_n": 0, "miss_e": 0}, "splits": [1.475, 2.895, 3.435, 4.965]}, "cnt_acct_changes_7d": {"optimal": [{"label": "(-inf, 0.50)", "count": 88973, "events": 337, "nonevents": 88636, "event_rate": 0.00379, "woe": 0.2883, "iv": 0.07183}, {"label": "[0.50, inf)", "count": 586, "events": 115, "nonevents": 471, "event_rate": 0.19625, "woe": -3.874, "iv": 0.96516}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0], "n": [0, 89559], "e": [0, 452], "miss_n": 0, "miss_e": 0}, "splits": [0.5]}, "foreign_ip_session_24h": {"optimal": [{"label": "(-inf, 0.50)", "count": 88978, "events": 343, "nonevents": 88635, "event_rate": 0.00385, "woe": 0.2706, "iv": 0.06383}, {"label": "[0.50, inf)", "count": 581, "events": 109, "nonevents": 472, "event_rate": 0.18761, "woe": -3.8183, "iv": 0.90055}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0], "n": [0, 89559], "e": [0, 452], "miss_n": 0, "miss_e": 0}, "splits": [0.5]}, "mcc": {"optimal": [{"label": "4121, 5999", "count": 27125, "events": 18, "nonevents": 27107, "event_rate": 0.00066, "woe": 2.0333, "iv": 0.53756}, {"label": "5812, 4814", "count": 20801, "events": 69, "nonevents": 20732, "event_rate": 0.00332, "woe": 0.4214, "iv": 0.03372}, {"label": "5311, 5912, 5411", "count": 13215, "events": 60, "nonevents": 13155, "event_rate": 0.00454, "woe": 0.1063, "iv": 0.00158}, {"label": "5815, 5732", "count": 28014, "events": 297, "nonevents": 27717, "event_rate": 0.0106, "woe": -0.7478, "iv": 0.25877}, {"label": "5541", "count": 404, "events": 8, "nonevents": 396, "event_rate": 0.0198, "woe": -1.3819, "iv": 0.01832}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "categorical", "cats": ["4121", "4814", "5311", "5411", "5541", "5732", "5812", "5815", "5912", "5999"], "n": [16447, 15117, 7166, 4444, 404, 5376, 5684, 22638, 1605, 10678], "e": [10, 54, 31, 22, 8, 59, 15, 238, 7, 8], "miss_n": 0, "miss_e": 0}, "splits": null}, "days_since_contact_change": {"optimal": [{"label": "(-inf, inf)", "count": 1192, "events": 113, "nonevents": 1079, "event_rate": 0.0948, "woe": -3.0275, "iv": 0.72022}, {"label": "Missing", "count": 88367, "events": 339, "nonevents": 88028, "event_rate": 0.00384, "woe": 0.2755, "iv": 0.06554}], "fine": {"type": "numerical", "edges": [1.0492, 1.4205, 1.7955, 2.1288, 2.5661, 3.0102, 4.0226, 5.1635, 6.8316, 8.1144, 9.9062, 11.8474, 12.902, 14.9314, 17.0736, 18.6083, 19.879, 21.3792, 22.8069, 24.049, 25.8846, 27.5421, 29.8004, 32.0764, 34.0147, 35.8707, 38.2716, 41.4007, 43.8438, 46.8648, 49.6575, 52.3864, 54.6448, 57.7043, 61.5527, 65.2352, 69.0917, 73.5536, 80.463], "n": [30, 30, 30, 30, 29, 30, 30, 30, 29, 30, 30, 30, 30, 29, 30, 30, 30, 29, 30, 30, 30, 30, 29, 30, 30, 30, 29, 30, 30, 30, 30, 29, 30, 30, 30, 29, 30, 30, 30, 30], "e": [5, 21, 20, 21, 18, 15, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "miss_n": 88367, "miss_e": 339}, "splits": []}, "hour_of_day": {"optimal": [{"label": "(-inf, 4.50)", "count": 2918, "events": 127, "nonevents": 2791, "event_rate": 0.04352, "woe": -2.1939, "iv": 0.54772}, {"label": "[4.50, 6.50)", "count": 2034, "events": 19, "nonevents": 2015, "event_rate": 0.00934, "woe": -0.62, "iv": 0.01204}, {"label": "[6.50, 8.50)", "count": 6937, "events": 36, "nonevents": 6901, "event_rate": 0.00519, "woe": -0.028, "iv": 6e-05}, {"label": "[8.50, 16.50)", "count": 45179, "events": 174, "nonevents": 45005, "event_rate": 0.00385, "woe": 0.2716, "iv": 0.03262}, {"label": "[16.50, inf)", "count": 32491, "events": 96, "nonevents": 32395, "event_rate": 0.00295, "woe": 0.5375, "iv": 0.08125}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [3.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0], "n": [2194, 1247, 1511, 3012, 3925, 4822, 5544, 5852, 6481, 5895, 5400, 5273, 5912, 6294, 6388, 5904, 5060, 3890, 4955], "e": [78, 55, 13, 12, 24, 16, 8, 24, 29, 20, 26, 6, 45, 18, 14, 15, 10, 12, 27], "miss_n": 0, "miss_e": 0}, "splits": [4.5, 6.5, 8.5, 16.5]}, "amt_ratio_mcc_90d": {"optimal": [{"label": "(-inf, 0.18)", "count": 2809, "events": 77, "nonevents": 2732, "event_rate": 0.02741, "woe": -1.7149, "iv": 0.23957}, {"label": "[0.18, 0.21)", "count": 996, "events": 15, "nonevents": 981, "event_rate": 0.01506, "woe": -1.1034, "iv": 0.02447}, {"label": "[0.21, 0.31)", "count": 4091, "events": 46, "nonevents": 4045, "event_rate": 0.01124, "woe": -0.8073, "iv": 0.04551}, {"label": "[0.31, 0.44)", "count": 5659, "events": 40, "nonevents": 5619, "event_rate": 0.00707, "woe": -0.3389, "iv": 0.00862}, {"label": "[0.44, inf)", "count": 58980, "events": 226, "nonevents": 58754, "event_rate": 0.00383, "woe": 0.2767, "iv": 0.04409}, {"label": "Missing", "count": 17024, "events": 48, "nonevents": 16976, "event_rate": 0.00282, "woe": 0.5844, "iv": 0.04928}], "fine": {"type": "numerical", "edges": [0.141, 0.2014, 0.2534, 0.2986, 0.3411, 0.3811, 0.4173, 0.454, 0.4903, 0.5256, 0.5598, 0.5943, 0.6281, 0.6622, 0.6975, 0.7333, 0.7683, 0.8041, 0.8405, 0.8794, 0.9201, 0.9634, 1.0069, 1.0569, 1.1081, 1.1625, 1.2243, 1.2895, 1.3629, 1.4455, 1.5376, 1.6412, 1.7717, 1.9237, 2.1211, 2.3829, 2.7624, 3.4141, 4.8062], "n": [1814, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1813, 1814, 1813, 1814], "e": [50, 37, 19, 22, 19, 12, 13, 7, 8, 3, 7, 10, 3, 10, 10, 9, 10, 4, 8, 4, 6, 5, 9, 8, 2, 6, 7, 6, 2, 9, 6, 7, 5, 8, 11, 8, 9, 7, 6, 12], "miss_n": 17024, "miss_e": 48}, "splits": [0.1753, 0.2071, 0.3143, 0.4352]}, "sum_amt_24h": {"optimal": [{"label": "(-inf, 176.85)", "count": 77768, "events": 336, "nonevents": 77432, "event_rate": 0.00432, "woe": 0.1561, "iv": 0.01961}, {"label": "[176.85, 352.34)", "count": 8514, "events": 61, "nonevents": 8453, "event_rate": 0.00716, "woe": -0.3525, "iv": 0.01413}, {"label": "[352.34, 426.92)", "count": 1090, "events": 13, "nonevents": 1077, "event_rate": 0.01193, "woe": -0.8669, "iv": 0.01446}, {"label": "[426.92, 486.77)", "count": 547, "events": 8, "nonevents": 539, "event_rate": 0.01463, "woe": -1.0736, "iv": 0.01251}, {"label": "[486.77, inf)", "count": 1640, "events": 34, "nonevents": 1606, "event_rate": 0.02073, "woe": -1.4288, "iv": 0.08172}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [5.1995, 8.0, 10.66, 13.03, 15.43, 17.91, 20.46, 23.126, 25.8, 28.76, 31.82, 34.94, 38.2435, 41.43, 44.75, 48.09, 51.66, 55.25, 58.87, 62.81, 66.88, 71.15, 75.6, 80.28, 85.3775, 90.79, 96.39, 103.14, 110.1655, 118.135, 126.91, 137.424, 149.88, 164.33, 182.4025, 206.042, 242.6775, 300.272, 422.91], "n": [2239, 2235, 2242, 2234, 2241, 2235, 2245, 2241, 2233, 2242, 2238, 2241, 2241, 2233, 2244, 2236, 2237, 2240, 2243, 2239, 2238, 2236, 2239, 2241, 2241, 2237, 2239, 2240, 2240, 2239, 2237, 2241, 2238, 2239, 2240, 2239, 2239, 2239, 2238, 2240], "e": [26, 14, 13, 18, 10, 13, 12, 14, 7, 14, 10, 11, 4, 8, 8, 3, 8, 7, 4, 10, 4, 13, 9, 2, 8, 10, 10, 11, 8, 4, 7, 7, 10, 14, 12, 17, 12, 17, 20, 43], "miss_n": 0, "miss_e": 0}, "splits": [176.845, 352.34, 426.92, 486.77]}, "amt_zscore_90d": {"optimal": [{"label": "(-inf, -1.74)", "count": 996, "events": 1, "nonevents": 995, "event_rate": 0.001, "woe": 1.6188, "iv": 0.01449}, {"label": "[-1.74, 0.46)", "count": 67760, "events": 315, "nonevents": 67445, "event_rate": 0.00465, "woe": 0.0826, "iv": 0.00495}, {"label": "[0.46, 4.15)", "count": 14400, "events": 94, "nonevents": 14306, "event_rate": 0.00653, "woe": -0.2588, "iv": 0.01227}, {"label": "[4.15, 17.55)", "count": 2721, "events": 32, "nonevents": 2689, "event_rate": 0.01176, "woe": -0.8527, "iv": 0.03464}, {"label": "[17.55, inf)", "count": 452, "events": 7, "nonevents": 445, "event_rate": 0.01549, "woe": -1.1317, "iv": 0.01188}, {"label": "Missing", "count": 3230, "events": 3, "nonevents": 3227, "event_rate": 0.00093, "woe": 1.6968, "iv": 0.05019}], "fine": {"type": "numerical", "edges": [-1.4114, -1.1812, -1.0515, -0.9613, -0.8878, -0.8278, -0.7753, -0.7308, -0.6905, -0.6535, -0.6181, -0.5837, -0.5516, -0.5211, -0.4898, -0.4601, -0.4299, -0.3987, -0.3684, -0.3371, -0.3031, -0.2668, -0.2274, -0.1814, -0.1304, -0.072, -0.0081, 0.0628, 0.1425, 0.2379, 0.348, 0.479, 0.6414, 0.8555, 1.1219, 1.503, 2.0974, 3.1321, 5.7739], "n": [2159, 2158, 2158, 2158, 2158, 2159, 2158, 2158, 2158, 2158, 2159, 2158, 2158, 2158, 2158, 2159, 2158, 2158, 2158, 2158, 2159, 2158, 2158, 2158, 2158, 2159, 2158, 2158, 2158, 2158, 2159, 2158, 2158, 2158, 2158, 2159, 2158, 2158, 2158, 2159], "e": [15, 26, 25, 22, 11, 16, 10, 20, 18, 24, 15, 8, 5, 6, 13, 4, 7, 15, 6, 3, 1, 3, 5, 3, 5, 5, 2, 4, 3, 5, 6, 8, 17, 8, 13, 10, 19, 17, 26, 20], "miss_n": 3230, "miss_e": 3}, "splits": [-1.7372, 0.4578, 4.1549, 17.5488]}, "tenure_months": {"optimal": [{"label": "(-inf, 14.50)", "count": 6935, "events": 80, "nonevents": 6855, "event_rate": 0.01154, "woe": -0.8332, "iv": 0.08337}, {"label": "[14.50, 22.50)", "count": 7530, "events": 46, "nonevents": 7484, "event_rate": 0.00611, "woe": -0.192, "iv": 0.00341}, {"label": "[22.50, 132.50)", "count": 69330, "events": 310, "nonevents": 69020, "event_rate": 0.00447, "woe": 0.1217, "iv": 0.0108}, {"label": "[132.50, 158.50)", "count": 2671, "events": 9, "nonevents": 2662, "event_rate": 0.00337, "woe": 0.4057, "iv": 0.00404}, {"label": "[158.50, inf)", "count": 3093, "events": 7, "nonevents": 3086, "event_rate": 0.00226, "woe": 0.8048, "iv": 0.01541}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [7.0, 11.0, 14.0, 17.0, 19.0, 21.0, 24.0, 26.0, 28.0, 29.0, 32.0, 34.0, 36.0, 39.0, 41.0, 43.0, 45.0, 47.0, 49.0, 51.0, 54.0, 57.0, 59.0, 61.0, 64.0, 67.0, 71.0, 73.0, 77.0, 81.0, 85.0, 90.0, 95.0, 101.0, 107.0, 116.0, 127.0, 142.0, 168.0], "n": [1796, 2386, 1860, 2757, 1711, 1984, 2845, 2067, 2678, 1275, 3067, 2098, 1919, 2714, 2193, 1893, 2322, 2191, 2236, 2000, 2591, 2634, 1914, 1592, 2602, 2378, 2720, 1306, 3021, 2116, 2271, 2338, 2286, 2120, 2107, 2330, 2504, 2237, 2229, 2271], "e": [9, 19, 32, 21, 13, 14, 18, 6, 2, 0, 10, 4, 4, 18, 5, 3, 10, 8, 17, 20, 1, 22, 8, 3, 4, 8, 25, 0, 34, 12, 10, 8, 12, 12, 10, 0, 24, 10, 14, 2], "miss_n": 0, "miss_e": 0}, "splits": [14.5, 22.5, 132.5, 158.5]}, "utilization_30d": {"optimal": [{"label": "(-inf, 0.25)", "count": 34434, "events": 175, "nonevents": 34259, "event_rate": 0.00508, "woe": -0.007, "iv": 2e-05}, {"label": "[0.25, 0.64)", "count": 15952, "events": 63, "nonevents": 15889, "event_rate": 0.00395, "woe": 0.2463, "iv": 0.00959}, {"label": "[0.64, 0.81)", "count": 2056, "events": 8, "nonevents": 2048, "event_rate": 0.00389, "woe": 0.2613, "iv": 0.00138}, {"label": "[0.81, inf)", "count": 3043, "events": 1, "nonevents": 3042, "event_rate": 0.00033, "woe": 2.7364, "iv": 0.08736}, {"label": "Missing", "count": 34074, "events": 205, "nonevents": 33869, "event_rate": 0.00602, "woe": -0.1767, "iv": 0.01298}], "fine": {"type": "numerical", "edges": [0.0096, 0.0179, 0.0258, 0.0329, 0.0402, 0.0481, 0.056, 0.0637, 0.0714, 0.0797, 0.0884, 0.0974, 0.1064, 0.1153, 0.1249, 0.135, 0.1458, 0.1567, 0.1679, 0.1801, 0.1927, 0.2061, 0.2193, 0.2339, 0.251, 0.2695, 0.2893, 0.309, 0.3315, 0.3575, 0.3866, 0.4186, 0.4553, 0.4967, 0.5476, 0.6115, 0.702, 0.8511, 1.0915], "n": [1370, 1395, 1390, 1394, 1385, 1383, 1391, 1388, 1387, 1377, 1395, 1377, 1388, 1389, 1395, 1374, 1398, 1385, 1383, 1395, 1383, 1382, 1395, 1385, 1394, 1383, 1388, 1385, 1389, 1382, 1396, 1381, 1391, 1386, 1389, 1386, 1389, 1387, 1384, 1391], "e": [6, 4, 1, 5, 3, 3, 4, 3, 11, 9, 7, 5, 7, 15, 6, 5, 6, 4, 14, 5, 13, 5, 5, 20, 9, 1, 3, 4, 15, 4, 1, 0, 3, 11, 2, 9, 13, 5, 1, 0], "miss_n": 34074, "miss_e": 205}, "splits": [0.2478, 0.6366, 0.8146]}, "cnt_failed_logins_24h": {"optimal": [{"label": "(-inf, 0.50)", "count": 88882, "events": 427, "nonevents": 88455, "event_rate": 0.0048, "woe": 0.0496, "iv": 0.00238}, {"label": "[0.50, inf)", "count": 677, "events": 25, "nonevents": 652, "event_rate": 0.03693, "woe": -2.0227, "iv": 0.09708}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0], "n": [0, 89559], "e": [0, 452], "miss_n": 0, "miss_e": 0}, "splits": [0.5]}, "credit_limit": {"optimal": [{"label": "(-inf, 2450.00)", "count": 39199, "events": 249, "nonevents": 38950, "event_rate": 0.00635, "woe": -0.2313, "iv": 0.02632}, {"label": "[2450.00, 13550.00)", "count": 46765, "events": 194, "nonevents": 46571, "event_rate": 0.00415, "woe": 0.197, "iv": 0.0184}, {"label": "[13550.00, 24100.00)", "count": 3049, "events": 8, "nonevents": 3041, "event_rate": 0.00262, "woe": 0.6566, "iv": 0.01079}, {"label": "[24100.00, inf)", "count": 546, "events": 1, "nonevents": 545, "event_rate": 0.00183, "woe": 1.0169, "iv": 0.00397}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0, 1800.0, 2200.0, 2600.0, 2900.0, 3100.0, 3400.0, 3700.0, 3900.0, 4200.0, 4500.0, 4800.0, 5100.0, 5500.0, 5900.0, 6200.0, 6700.0, 7100.0, 7600.0, 8300.0, 8900.0, 9800.0, 10800.0, 12700.0, 15700.0], "n": [0, 35754, 2057, 2257, 2413, 1592, 2665, 2164, 1971, 2283, 2430, 2412, 1968, 2657, 2306, 1717, 2631, 2099, 2340, 2260, 2074, 2498, 2084, 2443, 2233, 2251], "e": [0, 209, 2, 38, 10, 12, 11, 5, 4, 15, 3, 0, 1, 18, 8, 2, 10, 0, 25, 13, 10, 14, 13, 12, 11, 6], "miss_n": 0, "miss_e": 0}, "splits": [2450.0, 13550.0, 24100.0]}, "device_emulator": {"optimal": [{"label": "(-inf, inf)", "count": 89559, "events": 452, "nonevents": 89107, "event_rate": 0.00505, "woe": 0.0, "iv": 0.0}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0], "n": [0, 89559], "e": [0, 452], "miss_n": 0, "miss_e": 0}, "splits": []}}, "scorecard": {"pdo": 20, "base": 500, "base_odds": "1:100", "intercept": -5.1391, "points": [{"variable": "device_age_days", "bin": "(-inf, 2.70)", "woe": -6.3825, "coef": 0.6443, "points": 179}, {"variable": "device_age_days", "bin": "[2.70, 224.22)", "woe": 1.0177, "coef": 0.6443, "points": 42}, {"variable": "device_age_days", "bin": "[224.22, 733.87)", "woe": 1.5768, "coef": 0.6443, "points": 31}, {"variable": "device_age_days", "bin": "[733.87, inf)", "woe": 1.6732, "coef": 0.6443, "points": 29}, {"variable": "is_new_device_30d", "bin": "(-inf, 0.50)", "woe": 1.49, "coef": 0.1591, "points": 54}, {"variable": "is_new_device_30d", "bin": "[0.50, inf)", "woe": -4.5153, "coef": 0.1591, "points": 81}, {"variable": "cnt_cnp_small_10m", "bin": "(-inf, 0.50)", "woe": 0.6623, "coef": 0.4291, "points": 52}, {"variable": "cnt_cnp_small_10m", "bin": "[0.50, 1.50)", "woe": -0.0921, "coef": 0.4291, "points": 62}, {"variable": "cnt_cnp_small_10m", "bin": "[1.50, inf)", "woe": -4.3921, "coef": 0.4291, "points": 115}, {"variable": "cnt_txn_1h", "bin": "(-inf, 1.50)", "woe": 0.6138, "coef": -0.2195, "points": 64}, {"variable": "cnt_txn_1h", "bin": "[1.50, 2.50)", "woe": -0.5457, "coef": -0.2195, "points": 57}, {"variable": "cnt_txn_1h", "bin": "[2.50, inf)", "woe": -4.2283, "coef": -0.2195, "points": 34}, {"variable": "cnt_declines_24h", "bin": "(-inf, 0.50)", "woe": 0.4109, "coef": 0.1933, "points": 58}, {"variable": "cnt_declines_24h", "bin": "[0.50, inf)", "woe": -3.0143, "coef": 0.1933, "points": 77}, {"variable": "cnt_declines_24h", "bin": "Missing", "woe": 0.9152, "coef": 0.1933, "points": 55}, {"variable": "cnt_merchants_24h", "bin": "(-inf, 1.50)", "woe": 0.9034, "coef": 0.2792, "points": 53}, {"variable": "cnt_merchants_24h", "bin": "[1.50, 3.50)", "woe": 0.2602, "coef": 0.2792, "points": 58}, {"variable": "cnt_merchants_24h", "bin": "[3.50, 5.50)", "woe": -0.6936, "coef": 0.2792, "points": 66}, {"variable": "cnt_merchants_24h", "bin": "[5.50, 6.50)", "woe": -2.1598, "coef": 0.2792, "points": 78}, {"variable": "cnt_merchants_24h", "bin": "[6.50, inf)", "woe": -4.302, "coef": 0.2792, "points": 95}, {"variable": "amount_usd", "bin": "(-inf, 1.48)", "woe": -3.3527, "coef": 0.1807, "points": 78}, {"variable": "amount_usd", "bin": "[1.48, 2.90)", "woe": -2.2916, "coef": 0.1807, "points": 73}, {"variable": "amount_usd", "bin": "[2.90, 3.44)", "woe": -1.9408, "coef": 0.1807, "points": 71}, {"variable": "amount_usd", "bin": "[3.44, 4.96)", "woe": -1.9216, "coef": 0.1807, "points": 71}, {"variable": "amount_usd", "bin": "[4.96, inf)", "woe": 0.6629, "coef": 0.1807, "points": 57}, {"variable": "cnt_acct_changes_7d", "bin": "(-inf, 0.50)", "woe": 0.2883, "coef": 0.6173, "points": 55}, {"variable": "cnt_acct_changes_7d", "bin": "[0.50, inf)", "woe": -3.874, "coef": 0.6173, "points": 130}]}, "performance": {"train": {"auc": 0.898, "gini": 0.796, "ks": 0.7846}, "oot": {"auc": 0.9091, "gini": 0.8182, "ks": 0.8232}, "n_train": 89559, "events_train": 452, "n_oot": 30639, "events_oot": 199}, "strategy": [{"cutoff": 380, "alerts": 30639, "alert_rate": 1.0, "fraud_caught": 199, "detection": 1.0, "fraud_usd_caught": 15417.0, "false_pos_ratio": 153.0}, {"cutoff": 400, "alerts": 30636, "alert_rate": 0.9999, "fraud_caught": 199, "detection": 1.0, "fraud_usd_caught": 15417.0, "false_pos_ratio": 152.9}, {"cutoff": 420, "alerts": 30595, "alert_rate": 0.99856, "fraud_caught": 199, "detection": 1.0, "fraud_usd_caught": 15417.0, "false_pos_ratio": 152.7}, {"cutoff": 440, "alerts": 4770, "alert_rate": 0.15568, "fraud_caught": 166, "detection": 0.8342, "fraud_usd_caught": 13091.0, "false_pos_ratio": 27.7}, {"cutoff": 460, "alerts": 1246, "alert_rate": 0.04067, "fraud_caught": 164, "detection": 0.8241, "fraud_usd_caught": 13004.0, "false_pos_ratio": 6.6}, {"cutoff": 480, "alerts": 572, "alert_rate": 0.01867, "fraud_caught": 164, "detection": 0.8241, "fraud_usd_caught": 13004.0, "false_pos_ratio": 2.5}, {"cutoff": 500, "alerts": 408, "alert_rate": 0.01332, "fraud_caught": 164, "detection": 0.8241, "fraud_usd_caught": 13004.0, "false_pos_ratio": 1.5}, {"cutoff": 520, "alerts": 209, "alert_rate": 0.00682, "fraud_caught": 164, "detection": 0.8241, "fraud_usd_caught": 13004.0, "false_pos_ratio": 0.3}, {"cutoff": 540, "alerts": 194, "alert_rate": 0.00633, "fraud_caught": 164, "detection": 0.8241, "fraud_usd_caught": 13004.0, "false_pos_ratio": 0.2}, {"cutoff": 560, "alerts": 189, "alert_rate": 0.00617, "fraud_caught": 163, "detection": 0.8191, "fraud_usd_caught": 12794.0, "false_pos_ratio": 0.2}, {"cutoff": 580, "alerts": 187, "alert_rate": 0.0061, "fraud_caught": 163, "detection": 0.8191, "fraud_usd_caught": 12794.0, "false_pos_ratio": 0.1}, {"cutoff": 600, "alerts": 187, "alert_rate": 0.0061, "fraud_caught": 163, "detection": 0.8191, "fraud_usd_caught": 12794.0, "false_pos_ratio": 0.1}, {"cutoff": 620, "alerts": 173, "alert_rate": 0.00565, "fraud_caught": 163, "detection": 0.8191, "fraud_usd_caught": 12794.0, "false_pos_ratio": 0.1}, {"cutoff": 640, "alerts": 159, "alert_rate": 0.00519, "fraud_caught": 151, "detection": 0.7588, "fraud_usd_caught": 12758.0, "false_pos_ratio": 0.1}, {"cutoff": 660, "alerts": 145, "alert_rate": 0.00473, "fraud_caught": 137, "detection": 0.6884, "fraud_usd_caught": 11688.0, "false_pos_ratio": 0.1}, {"cutoff": 680, "alerts": 104, "alert_rate": 0.00339, "fraud_caught": 97, "detection": 0.4874, "fraud_usd_caught": 8248.0, "false_pos_ratio": 0.1}, {"cutoff": 700, "alerts": 39, "alert_rate": 0.00127, "fraud_caught": 38, "detection": 0.191, "fraud_usd_caught": 797.0, "false_pos_ratio": 0.0}, {"cutoff": 720, "alerts": 0, "alert_rate": 0.0, "fraud_caught": 0, "detection": 0.0, "fraud_usd_caught": 0.0, "false_pos_ratio": 0.0}, {"cutoff": 740, "alerts": 0, "alert_rate": 0.0, "fraud_caught": 0, "detection": 0.0, "fraud_usd_caught": 0.0, "false_pos_ratio": 0.0}, {"cutoff": 760, "alerts": 0, "alert_rate": 0.0, "fraud_caught": 0, "detection": 0.0, "fraud_usd_caught": 0.0, "false_pos_ratio": 0.0}, {"cutoff": 780, "alerts": 0, "alert_rate": 0.0, "fraud_caught": 0, "detection": 0.0, "fraud_usd_caught": 0.0, "false_pos_ratio": 0.0}, {"cutoff": 800, "alerts": 0, "alert_rate": 0.0, "fraud_caught": 0, "detection": 0.0, "fraud_usd_caught": 0.0, "false_pos_ratio": 0.0}], "hist": {"edges": [300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 720, 740, 760, 780, 800, 820, 840, 860], "all": [0, 0, 0, 0, 3, 41, 25825, 3524, 674, 164, 199, 15, 5, 2, 0, 14, 14, 14, 41, 65, 39, 0, 0, 0, 0, 0, 0, 0], "fraud": [0, 0, 0, 0, 0, 0, 33, 2, 0, 0, 0, 0, 1, 0, 0, 0, 12, 14, 40, 59, 38, 0, 0, 0, 0, 0, 0, 0]}}, "B": {"spec": {"terminal_out_of_state": {"type": "numerical", "splits": [0.5], "cats": null, "labels": ["(-inf, 0.50)", "[0.50, inf)"], "woe": [1.8041, -3.1099], "points": [15, 132], "missing_points": 58}, "is_magstripe_or_keyed": {"type": "numerical", "splits": [0.5], "cats": null, "labels": ["(-inf, 0.50)", "[0.50, inf)"], "woe": [1.3581, -2.7059], "points": [24, 125], "missing_points": 58}, "mcc": {"type": "categorical", "splits": null, "cats": [["4121", "5411", "5812", "5912"], ["4814", "5815"], ["5541"], ["5311", "5999"], ["5732"]], "labels": ["4121, 5411, 5812, 5912", "4814, 5815", "5541", "5311, 5999", "5732"], "woe": [2.0337, 0.6122, -0.3489, -1.1815, -1.8679], "points": [31, 50, 62, 73, 83], "missing_points": 58}, "sum_amt_24h": {"type": "numerical", "splits": [92.42499923706055, 159.73999786376953, 306.7050018310547, 554.4200134277344], "cats": null, "labels": ["(-inf, 92.42)", "[92.42, 159.74)", "[159.74, 306.71)", "[306.71, 554.42)", "[554.42, inf)"], "woe": [1.242, 0.3344, -0.7414, -2.201, -2.9971], "points": [50, 56, 62, 71, 76], "missing_points": 58}, "amount_usd": {"type": "numerical", "splits": [53.68499946594238, 67.66500091552734, 98.53499984741211, 148.21500396728516], "cats": null, "labels": ["(-inf, 53.68)", "[53.68, 67.67)", "[67.67, 98.53)", "[98.53, 148.22)", "[148.22, inf)"], "woe": [0.9262, 0.1163, -0.6294, -1.4629, -2.1164], "points": [50, 57, 63, 70, 75], "missing_points": 58}, "cnt_declines_24h": {"type": "numerical", "splits": [0.5], "cats": null, "labels": ["(-inf, 0.50)", "[0.50, inf)"], "woe": [0.0512, -2.5876], "points": [57, 101], "missing_points": 45}, "cnt_merchants_24h": {"type": "numerical", "splits": [1.5, 2.5, 3.5, 4.5], "cats": null, "labels": ["(-inf, 1.50)", "[1.50, 2.50)", "[2.50, 3.50)", "[3.50, 4.50)", "[4.50, inf)"], "woe": [0.7974, 0.3518, -0.5019, -1.059, -1.7695], "points": [50, 54, 63, 68, 75], "missing_points": 58}, "hour_of_day": {"type": "numerical", "splits": [4.5, 5.5, 6.5, 8.5], "cats": null, "labels": ["(-inf, 4.50)", "[4.50, 5.50)", "[5.50, 6.50)", "[6.50, 8.50)", "[8.50, inf)"], "woe": [-2.0947, -2.0905, -0.8688, 0.1711, 0.3521], "points": [98, 98, 74, 55, 51], "missing_points": 58}}, "name": "Model B \u2014 Card-present", "channel": "CP", "screening": [{"name": "terminal_out_of_state", "type": "C", "iv": 3.9509, "gini": 0.804, "missing": 0.0, "unique": 2, "strength": "Very strong", "flags": ["very strong"]}, {"name": "is_magstripe_or_keyed", "type": "C", "iv": 2.8666, "gini": 0.7053, "missing": 0.0, "unique": 2, "strength": "Very strong", "flags": ["very strong"]}, {"name": "mcc", "type": "C", "iv": 1.8457, "gini": 0.6579, "missing": 0.0, "unique": 10, "strength": "Very strong", "flags": ["very strong"]}, {"name": "sum_amt_24h", "type": "N", "iv": 1.7488, "gini": 0.6243, "missing": 0.0, "unique": 41977, "strength": "Very strong", "flags": ["very strong"]}, {"name": "amount_usd", "type": "N", "iv": 1.2198, "gini": 0.5311, "missing": 0.0, "unique": 19117, "strength": "Very strong", "flags": ["very strong"]}, {"name": "cnt_declines_24h", "type": "C", "iv": 0.9156, "gini": 0.1575, "missing": 0.4549, "unique": 7, "strength": "Very strong", "flags": ["very strong"]}, {"name": "amt_zscore_90d", "type": "N", "iv": 0.7001, "gini": 0.4195, "missing": 0.0355, "unique": 173585, "strength": "Very strong", "flags": ["very strong"]}, {"name": "cnt_merchants_24h", "type": "N", "iv": 0.6445, "gini": 0.4124, "missing": 0.0, "unique": 14, "strength": "Very strong", "flags": ["very strong"]}, {"name": "hour_of_day", "type": "N", "iv": 0.6326, "gini": 0.2835, "missing": 0.0, "unique": 24, "strength": "Very strong", "flags": ["very strong"]}, {"name": "amt_ratio_mcc_90d", "type": "N", "iv": 0.4612, "gini": 0.3014, "missing": 0.1502, "unique": 152708, "strength": "Strong", "flags": []}, {"name": "pin_verified", "type": "C", "iv": 0.3798, "gini": 0.2468, "missing": 0.0, "unique": 2, "strength": "Strong", "flags": []}, {"name": "utilization_30d", "type": "N", "iv": 0.1698, "gini": 0.1535, "missing": 0.3837, "unique": 12182, "strength": "Medium", "flags": []}, {"name": "cnt_txn_1h", "type": "C", "iv": 0.0336, "gini": 0.0468, "missing": 0.0, "unique": 6, "strength": "Weak", "flags": []}, {"name": "tenure_months", "type": "N", "iv": 0.0058, "gini": 0.0197, "missing": 0.0, "unique": 232, "strength": "Not predictive", "flags": []}, {"name": "credit_limit", "type": "N", "iv": 0.0014, "gini": 0.0115, "missing": 0.0, "unique": 226, "strength": "Not predictive", "flags": []}, {"name": "cnt_failed_logins_24h", "type": "C", "iv": 0.0, "gini": 0.0, "missing": 0.0, "unique": 3, "strength": "Not predictive", "flags": []}], "selected": ["terminal_out_of_state", "is_magstripe_or_keyed", "mcc", "sum_amt_24h", "amount_usd", "cnt_declines_24h", "cnt_merchants_24h", "hour_of_day"], "binning": {"terminal_out_of_state": {"optimal": [{"label": "(-inf, 0.50)", "count": 172915, "events": 61, "nonevents": 172854, "event_rate": 0.00035, "woe": 1.8041, "iv": 1.45054}, {"label": "[0.50, inf)", "count": 7066, "events": 324, "nonevents": 6742, "event_rate": 0.04585, "woe": -3.1099, "iv": 2.50038}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0, 1.0], "n": [0, 172915, 7066], "e": [0, 61, 324], "miss_n": 0, "miss_e": 0}, "splits": [0.5]}, "is_magstripe_or_keyed": {"optimal": [{"label": "(-inf, 0.50)", "count": 170621, "events": 94, "nonevents": 170527, "event_rate": 0.00055, "woe": 1.3581, "iv": 0.95796}, {"label": "[0.50, inf)", "count": 9360, "events": 291, "nonevents": 9069, "event_rate": 0.03109, "woe": -2.7059, "iv": 1.90862}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0, 1.0], "n": [0, 170621, 9360], "e": [0, 94, 291], "miss_n": 0, "miss_e": 0}, "splits": [0.5]}, "mcc": {"optimal": [{"label": "4121, 5411, 5812, 5912", "count": 110544, "events": 31, "nonevents": 110513, "event_rate": 0.00028, "woe": 2.0337, "iv": 1.08766}, {"label": "4814, 5815", "count": 11198, "events": 13, "nonevents": 11185, "event_rate": 0.00116, "woe": 0.6122, "iv": 0.01745}, {"label": "5541", "count": 26737, "events": 81, "nonevents": 26656, "event_rate": 0.00303, "woe": -0.3489, "iv": 0.02162}, {"label": "5311, 5999", "count": 25366, "events": 176, "nonevents": 25190, "event_rate": 0.00694, "woe": -1.1815, "iv": 0.3744}, {"label": "5732", "count": 6136, "events": 84, "nonevents": 6052, "event_rate": 0.01369, "woe": -1.8679, "iv": 0.3446}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "categorical", "cats": ["4121", "4814", "5311", "5411", "5541", "5732", "5812", "5815", "5912", "5999"], "n": [4670, 6217, 14544, 49172, 26737, 6136, 39668, 4981, 17034, 10822], "e": [1, 7, 95, 11, 81, 84, 13, 6, 6, 81], "miss_n": 0, "miss_e": 0}, "splits": null}, "sum_amt_24h": {"optimal": [{"label": "(-inf, 92.42)", "count": 119598, "events": 74, "nonevents": 119524, "event_rate": 0.00062, "woe": 1.242, "iv": 0.58784}, {"label": "[92.42, 159.74)", "count": 34596, "events": 53, "nonevents": 34543, "event_rate": 0.00153, "woe": 0.3344, "iv": 0.01829}, {"label": "[159.74, 306.71)", "count": 18754, "events": 84, "nonevents": 18670, "event_rate": 0.00448, "woe": -0.7414, "iv": 0.08468}, {"label": "[306.71, 554.42)", "count": 5211, "events": 99, "nonevents": 5112, "event_rate": 0.019, "woe": -2.201, "iv": 0.50332}, {"label": "[554.42, inf)", "count": 1822, "events": 75, "nonevents": 1747, "event_rate": 0.04116, "woe": -2.9971, "iv": 0.55469}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [11.59, 15.34, 18.27, 20.99, 23.5, 25.95, 28.34, 30.68, 33.0, 35.26, 37.66, 40.04, 42.57, 45.23, 47.96, 50.76, 53.68, 56.78, 60.12, 63.6, 67.24, 71.18, 75.25, 79.62, 84.21, 89.27, 94.73, 100.63, 107.065, 114.26, 122.555, 131.77, 142.485, 155.71, 172.1, 192.7, 223.025, 271.52, 375.575], "n": [4496, 4488, 4514, 4495, 4500, 4498, 4499, 4494, 4509, 4502, 4498, 4496, 4497, 4508, 4489, 4496, 4508, 4489, 4509, 4505, 4498, 4498, 4500, 4503, 4495, 4496, 4505, 4499, 4502, 4499, 4500, 4499, 4500, 4498, 4501, 4499, 4500, 4499, 4500, 4500], "e": [1, 4, 1, 1, 3, 2, 2, 3, 5, 2, 1, 3, 2, 1, 3, 4, 3, 4, 2, 1, 4, 7, 5, 3, 3, 4, 3, 8, 4, 6, 5, 6, 12, 7, 15, 15, 18, 28, 55, 129], "miss_n": 0, "miss_e": 0}, "splits": [92.425, 159.74, 306.705, 554.42]}, "amount_usd": {"optimal": [{"label": "(-inf, 53.68)", "count": 135560, "events": 115, "nonevents": 135445, "event_rate": 0.00085, "woe": 0.9262, "iv": 0.42184}, {"label": "[53.68, 67.67)", "count": 16275, "events": 31, "nonevents": 16244, "event_rate": 0.0019, "woe": 0.1163, "iv": 0.00115}, {"label": "[67.67, 98.53)", "count": 14477, "events": 58, "nonevents": 14419, "event_rate": 0.00401, "woe": -0.6294, "iv": 0.04428}, {"label": "[98.53, 148.22)", "count": 6977, "events": 64, "nonevents": 6913, "event_rate": 0.00917, "woe": -1.4629, "iv": 0.18688}, {"label": "[148.22, inf)", "count": 6692, "events": 117, "nonevents": 6575, "event_rate": 0.01748, "woe": -2.1164, "iv": 0.56568}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [8.55, 11.19, 13.16, 14.84, 16.31, 17.69, 19.02, 20.31, 21.59, 22.83, 24.06, 25.27, 26.51, 27.73, 28.96, 30.2, 31.42, 32.7, 33.99, 35.27, 36.63, 38.05, 39.5, 41.07, 42.72, 44.54, 46.43, 48.52, 50.79, 53.35, 56.175, 59.7, 63.91, 69.11, 75.83, 84.93, 99.15, 124.66, 188.7], "n": [4494, 4483, 4504, 4508, 4497, 4485, 4507, 4490, 4522, 4469, 4524, 4472, 4520, 4502, 4498, 4512, 4500, 4491, 4480, 4529, 4493, 4494, 4499, 4513, 4491, 4492, 4498, 4511, 4497, 4498, 4512, 4498, 4493, 4501, 4497, 4506, 4499, 4502, 4500, 4500], "e": [1, 3, 0, 5, 5, 2, 1, 3, 5, 3, 3, 7, 0, 4, 4, 5, 6, 6, 4, 1, 6, 8, 3, 4, 2, 8, 5, 2, 5, 4, 10, 6, 11, 10, 13, 19, 23, 38, 59, 81], "miss_n": 0, "miss_e": 0}, "splits": [53.685, 67.665, 98.535, 148.215]}, "cnt_declines_24h": {"optimal": [{"label": "(-inf, 0.50)", "count": 93966, "events": 191, "nonevents": 93775, "event_rate": 0.00203, "woe": 0.0512, "iv": 0.00133}, {"label": "[0.50, inf)", "count": 4149, "events": 115, "nonevents": 4034, "event_rate": 0.02772, "woe": -2.5876, "iv": 0.71481}, {"label": "Missing", "count": 81866, "events": 79, "nonevents": 81787, "event_rate": 0.00096, "woe": 0.7972, "iv": 0.19946}], "fine": {"type": "numerical", "edges": [0.0, 1.0], "n": [0, 93966, 4149], "e": [0, 191, 115], "miss_n": 81866, "miss_e": 79}, "splits": [0.5]}, "amt_zscore_90d": {"optimal": [{"label": "(-inf, 0.02)", "count": 118676, "events": 123, "nonevents": 118553, "event_rate": 0.00104, "woe": 0.7257, "iv": 0.2472}, {"label": "[0.02, 0.88)", "count": 33773, "events": 90, "nonevents": 33683, "event_rate": 0.00266, "woe": -0.2203, "iv": 0.01018}, {"label": "[0.88, 1.60)", "count": 8343, "events": 48, "nonevents": 8295, "event_rate": 0.00575, "woe": -0.993, "iv": 0.07794}, {"label": "[1.60, 2.76)", "count": 5488, "events": 45, "nonevents": 5443, "event_rate": 0.0082, "woe": -1.3498, "iv": 0.11686}, {"label": "[2.76, inf)", "count": 7305, "events": 73, "nonevents": 7232, "event_rate": 0.00999, "woe": -1.5494, "iv": 0.23139}, {"label": "Missing", "count": 6396, "events": 6, "nonevents": 6390, "event_rate": 0.00094, "woe": 0.8255, "iv": 0.01651}], "fine": {"type": "numerical", "edges": [-1.1126, -0.9248, -0.8205, -0.7461, -0.6862, -0.6376, -0.5956, -0.5583, -0.524, -0.4923, -0.4634, -0.4362, -0.4098, -0.3842, -0.3598, -0.3354, -0.3113, -0.2871, -0.2625, -0.2372, -0.2106, -0.1819, -0.1515, -0.119, -0.0817, -0.0418, 0.0026, 0.0537, 0.1141, 0.1837, 0.2669, 0.3651, 0.4878, 0.6484, 0.8534, 1.1388, 1.5691, 2.3444, 4.3298], "n": [4340, 4340, 4339, 4340, 4339, 4340, 4340, 4339, 4340, 4339, 4340, 4340, 4339, 4340, 4339, 4340, 4340, 4339, 4340, 4339, 4340, 4340, 4339, 4340, 4339, 4340, 4340, 4339, 4340, 4339, 4340, 4340, 4339, 4340, 4339, 4340, 4340, 4339, 4340, 4340], "e": [6, 4, 2, 5, 3, 4, 4, 8, 1, 3, 3, 3, 3, 7, 3, 3, 6, 7, 6, 4, 6, 3, 3, 6, 8, 5, 6, 10, 9, 13, 7, 15, 10, 13, 13, 21, 28, 36, 47, 35], "miss_n": 6396, "miss_e": 6}, "splits": [0.0198, 0.8844, 1.5968, 2.757]}, "cnt_merchants_24h": {"optimal": [{"label": "(-inf, 1.50)", "count": 81886, "events": 79, "nonevents": 81807, "event_rate": 0.00096, "woe": 0.7974, "iv": 0.19961}, {"label": "[1.50, 2.50)", "count": 56455, "events": 85, "nonevents": 56370, "event_rate": 0.00151, "woe": 0.3518, "iv": 0.03275}, {"label": "[2.50, 3.50)", "count": 26072, "events": 92, "nonevents": 25980, "event_rate": 0.00353, "woe": -0.5019, "iv": 0.04733}, {"label": "[3.50, 4.50)", "count": 10255, "events": 63, "nonevents": 10192, "event_rate": 0.00614, "woe": -1.059, "iv": 0.11319}, {"label": "[4.50, inf)", "count": 5313, "events": 66, "nonevents": 5247, "event_rate": 0.01242, "woe": -1.7695, "iv": 0.25164}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [1.0, 2.0, 3.0, 4.0, 5.0], "n": [0, 81886, 56455, 26072, 10255, 5313], "e": [0, 79, 85, 92, 63, 66], "miss_n": 0, "miss_e": 0}, "splits": [1.5, 2.5, 3.5, 4.5]}, "hour_of_day": {"optimal": [{"label": "(-inf, 4.50)", "count": 5317, "events": 91, "nonevents": 5226, "event_rate": 0.01711, "woe": -2.0947, "iv": 0.43415}, {"label": "[4.50, 5.50)", "count": 1056, "events": 18, "nonevents": 1038, "event_rate": 0.01705, "woe": -2.0905, "iv": 0.08566}, {"label": "[5.50, 6.50)", "count": 2950, "events": 15, "nonevents": 2935, "event_rate": 0.00508, "woe": -0.8688, "iv": 0.01965}, {"label": "[6.50, 8.50)", "count": 13864, "events": 25, "nonevents": 13839, "event_rate": 0.0018, "woe": 0.1711, "iv": 0.00207}, {"label": "[8.50, inf)", "count": 156794, "events": 236, "nonevents": 156558, "event_rate": 0.00151, "woe": 0.3521, "iv": 0.09111}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [3.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0], "n": [4023, 2350, 2950, 5901, 7963, 9896, 10961, 12003, 12820, 12011, 10904, 11051, 11714, 12829, 12867, 11937, 9915, 7916, 9970], "e": [54, 55, 15, 8, 17, 13, 15, 18, 16, 9, 13, 17, 13, 15, 16, 14, 21, 19, 37], "miss_n": 0, "miss_e": 0}, "splits": [4.5, 5.5, 6.5, 8.5]}, "amt_ratio_mcc_90d": {"optimal": [{"label": "(-inf, 1.91)", "count": 134726, "events": 184, "nonevents": 134542, "event_rate": 0.00137, "woe": 0.4495, "iv": 0.1219}, {"label": "[1.91, 2.57)", "count": 9368, "events": 29, "nonevents": 9339, "event_rate": 0.0031, "woe": -0.3706, "iv": 0.00864}, {"label": "[2.57, 4.29)", "count": 6486, "events": 38, "nonevents": 6448, "event_rate": 0.00586, "woe": -1.0113, "iv": 0.06351}, {"label": "[4.29, 6.59)", "count": 1602, "events": 22, "nonevents": 1580, "event_rate": 0.01373, "woe": -1.8711, "iv": 0.09046}, {"label": "[6.59, inf)", "count": 760, "events": 22, "nonevents": 738, "event_rate": 0.02895, "woe": -2.6323, "iv": 0.1396}, {"label": "Missing", "count": 27039, "events": 90, "nonevents": 26949, "event_rate": 0.00333, "woe": -0.4433, "iv": 0.03711}], "fine": {"type": "numerical", "edges": [0.2177, 0.2881, 0.342, 0.3881, 0.4294, 0.4677, 0.5026, 0.5361, 0.5696, 0.6006, 0.6318, 0.6618, 0.692, 0.7226, 0.7535, 0.784, 0.8142, 0.8459, 0.8782, 0.9109, 0.9455, 0.9805, 1.0185, 1.0572, 1.0986, 1.1431, 1.1917, 1.2445, 1.3023, 1.3663, 1.4396, 1.5196, 1.6151, 1.7299, 1.8736, 2.0602, 2.3133, 2.7234, 3.5667], "n": [3824, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3823, 3824, 3824], "e": [17, 10, 9, 7, 2, 10, 9, 3, 5, 1, 5, 6, 2, 3, 4, 5, 2, 5, 2, 1, 0, 5, 6, 6, 6, 6, 8, 4, 4, 2, 8, 3, 7, 7, 4, 10, 13, 15, 25, 48], "miss_n": 27039, "miss_e": 90}, "splits": [1.9137, 2.5675, 4.2933, 6.5941]}, "pin_verified": {"optimal": [{"label": "(-inf, 0.50)", "count": 116956, "events": 345, "nonevents": 116611, "event_rate": 0.00295, "woe": -0.3222, "iv": 0.07951}, {"label": "[0.50, inf)", "count": 63025, "events": 40, "nonevents": 62985, "event_rate": 0.00063, "woe": 1.2166, "iv": 0.30025}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0, 1.0], "n": [0, 116956, 63025], "e": [0, 345, 40], "miss_n": 0, "miss_e": 0}, "splits": [0.5]}, "utilization_30d": {"optimal": [{"label": "(-inf, 0.22)", "count": 64415, "events": 174, "nonevents": 64241, "event_rate": 0.0027, "woe": -0.2339, "iv": 0.02204}, {"label": "[0.22, 0.44)", "count": 26074, "events": 64, "nonevents": 26010, "event_rate": 0.00245, "woe": -0.1379, "iv": 0.00295}, {"label": "[0.44, inf)", "count": 20442, "events": 9, "nonevents": 20433, "event_rate": 0.00044, "woe": 1.5825, "iv": 0.14305}, {"label": "Missing", "count": 69050, "events": 138, "nonevents": 68912, "event_rate": 0.002, "woe": 0.0681, "iv": 0.00172}], "fine": {"type": "numerical", "edges": [0.0101, 0.0181, 0.026, 0.0335, 0.041, 0.0486, 0.056, 0.0636, 0.0713, 0.0792, 0.0874, 0.0959, 0.1051, 0.1143, 0.1236, 0.1331, 0.1435, 0.1543, 0.1657, 0.1779, 0.1913, 0.2045, 0.2181, 0.2332, 0.2497, 0.2677, 0.2867, 0.3073, 0.3291, 0.3549, 0.3822, 0.4145, 0.4517, 0.4952, 0.544, 0.6045, 0.6966, 0.8441, 1.1021], "n": [2761, 2767, 2760, 2795, 2743, 2805, 2756, 2790, 2780, 2741, 2786, 2780, 2780, 2775, 2764, 2769, 2776, 2785, 2765, 2768, 2787, 2777, 2763, 2780, 2777, 2764, 2777, 2774, 2763, 2789, 2764, 2778, 2779, 2767, 2775, 2774, 2773, 2777, 2773, 2774], "e": [5, 5, 6, 7, 3, 2, 3, 9, 6, 6, 12, 13, 8, 11, 9, 5, 10, 9, 6, 10, 8, 9, 10, 5, 7, 5, 7, 6, 7, 7, 10, 5, 7, 1, 3, 1, 0, 1, 1, 2], "miss_n": 69050, "miss_e": 138}, "splits": [0.2213, 0.4369]}, "cnt_txn_1h": {"optimal": [{"label": "(-inf, 1.50)", "count": 171088, "events": 348, "nonevents": 170740, "event_rate": 0.00203, "woe": 0.0505, "iv": 0.00236}, {"label": "[1.50, inf)", "count": 8893, "events": 37, "nonevents": 8856, "event_rate": 0.00416, "woe": -0.6673, "iv": 0.03122}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [1.0, 2.0], "n": [0, 171088, 8893], "e": [0, 348, 37], "miss_n": 0, "miss_e": 0}, "splits": [1.5]}, "tenure_months": {"optimal": [{"label": "(-inf, 6.50)", "count": 3407, "events": 4, "nonevents": 3403, "event_rate": 0.00117, "woe": 0.6009, "iv": 0.00514}, {"label": "[6.50, 36.50)", "count": 56248, "events": 117, "nonevents": 56131, "event_rate": 0.00208, "woe": 0.028, "iv": 0.00024}, {"label": "[36.50, inf)", "count": 120326, "events": 264, "nonevents": 120062, "event_rate": 0.00219, "woe": -0.0254, "iv": 0.00044}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [7.0, 11.0, 14.0, 17.0, 19.0, 22.0, 24.0, 26.0, 28.0, 29.0, 32.0, 34.0, 36.0, 38.0, 41.0, 43.0, 45.0, 47.0, 49.0, 52.0, 54.0, 57.0, 59.0, 62.0, 65.0, 68.0, 71.0, 73.0, 77.0, 81.0, 86.0, 91.0, 96.0, 101.0, 107.0, 116.0, 126.0, 140.0, 169.0], "n": [3407, 5084, 3757, 5303, 3599, 5787, 3491, 4304, 5654, 2590, 6459, 4193, 4024, 3154, 6569, 3643, 4593, 4431, 4725, 5213, 3521, 5073, 3581, 5307, 4622, 4787, 4223, 2961, 5965, 4234, 5196, 4186, 4483, 3837, 4668, 5050, 4334, 4752, 4690, 4531], "e": [4, 23, 11, 13, 2, 5, 10, 18, 14, 6, 3, 7, 4, 17, 17, 11, 13, 5, 12, 11, 5, 8, 11, 15, 22, 3, 13, 15, 2, 7, 6, 21, 2, 10, 7, 3, 10, 6, 5, 8], "miss_n": 0, "miss_e": 0}, "splits": [6.5, 36.5]}, "credit_limit": {"optimal": [{"label": "(-inf, 7250.00)", "count": 145373, "events": 315, "nonevents": 145058, "event_rate": 0.00217, "woe": -0.0129, "iv": 0.00014}, {"label": "[7250.00, 11150.00)", "count": 21826, "events": 46, "nonevents": 21780, "event_rate": 0.00211, "woe": 0.0149, "iv": 3e-05}, {"label": "[11150.00, 11950.00)", "count": 2008, "events": 4, "nonevents": 2004, "event_rate": 0.00199, "woe": 0.0714, "iv": 5e-05}, {"label": "[11950.00, 17450.00)", "count": 7930, "events": 15, "nonevents": 7915, "event_rate": 0.00189, "woe": 0.1232, "iv": 0.00063}, {"label": "[17450.00, inf)", "count": 2844, "events": 5, "nonevents": 2839, "event_rate": 0.00176, "woe": 0.1965, "iv": 0.00055}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0, 1700.0, 2200.0, 2600.0, 2900.0, 3200.0, 3400.0, 3700.0, 3900.0, 4200.0, 4500.0, 4800.0, 5100.0, 5500.0, 5800.0, 6200.0, 6700.0, 7100.0, 7600.0, 8300.0, 8900.0, 9800.0, 10900.0, 12600.0, 15600.0], "n": [0, 71419, 5006, 4429, 4534, 4601, 3836, 4342, 3881, 4659, 4923, 4683, 3996, 5249, 3940, 4498, 5118, 4247, 4750, 4709, 3935, 4929, 4738, 4324, 4609, 4626], "e": [0, 141, 6, 3, 12, 9, 5, 19, 9, 7, 19, 6, 3, 13, 17, 3, 16, 14, 16, 9, 3, 8, 11, 16, 6, 14], "miss_n": 0, "miss_e": 0}, "splits": [7250.0, 11150.0, 11950.0, 17450.0]}, "cnt_failed_logins_24h": {"optimal": [{"label": "(-inf, inf)", "count": 179981, "events": 385, "nonevents": 179596, "event_rate": 0.00214, "woe": 0.0, "iv": 0.0}, {"label": "Missing", "count": 0, "events": 0, "nonevents": 0, "event_rate": 0.0, "woe": 0.0, "iv": 0.0}], "fine": {"type": "numerical", "edges": [0.0], "n": [0, 179981], "e": [0, 385], "miss_n": 0, "miss_e": 0}, "splits": []}}, "scorecard": {"pdo": 20, "base": 500, "base_odds": "1:100", "intercept": -5.9073, "points": [{"variable": "terminal_out_of_state", "bin": "(-inf, 0.50)", "woe": 1.8041, "coef": 0.8215, "points": 15}, {"variable": "terminal_out_of_state", "bin": "[0.50, inf)", "woe": -3.1099, "coef": 0.8215, "points": 132}, {"variable": "is_magstripe_or_keyed", "bin": "(-inf, 0.50)", "woe": 1.3581, "coef": 0.858, "points": 24}, {"variable": "is_magstripe_or_keyed", "bin": "[0.50, inf)", "woe": -2.7059, "coef": 0.858, "points": 125}, {"variable": "mcc", "bin": "4121, 5411, 5812, 5912", "woe": 2.0337, "coef": 0.46, "points": 31}, {"variable": "mcc", "bin": "4814, 5815", "woe": 0.6122, "coef": 0.46, "points": 50}, {"variable": "mcc", "bin": "5541", "woe": -0.3489, "coef": 0.46, "points": 62}, {"variable": "mcc", "bin": "5311, 5999", "woe": -1.1815, "coef": 0.46, "points": 73}, {"variable": "mcc", "bin": "5732", "woe": -1.8679, "coef": 0.46, "points": 83}, {"variable": "sum_amt_24h", "bin": "(-inf, 92.42)", "woe": 1.242, "coef": 0.2083, "points": 50}, {"variable": "sum_amt_24h", "bin": "[92.42, 159.74)", "woe": 0.3344, "coef": 0.2083, "points": 56}, {"variable": "sum_amt_24h", "bin": "[159.74, 306.71)", "woe": -0.7414, "coef": 0.2083, "points": 62}, {"variable": "sum_amt_24h", "bin": "[306.71, 554.42)", "woe": -2.201, "coef": 0.2083, "points": 71}, {"variable": "sum_amt_24h", "bin": "[554.42, inf)", "woe": -2.9971, "coef": 0.2083, "points": 76}, {"variable": "amount_usd", "bin": "(-inf, 53.68)", "woe": 0.9262, "coef": 0.2778, "points": 50}, {"variable": "amount_usd", "bin": "[53.68, 67.67)", "woe": 0.1163, "coef": 0.2778, "points": 57}, {"variable": "amount_usd", "bin": "[67.67, 98.53)", "woe": -0.6294, "coef": 0.2778, "points": 63}, {"variable": "amount_usd", "bin": "[98.53, 148.22)", "woe": -1.4629, "coef": 0.2778, "points": 70}, {"variable": "amount_usd", "bin": "[148.22, inf)", "woe": -2.1164, "coef": 0.2778, "points": 75}, {"variable": "cnt_declines_24h", "bin": "(-inf, 0.50)", "woe": 0.0512, "coef": 0.5779, "points": 57}, {"variable": "cnt_declines_24h", "bin": "[0.50, inf)", "woe": -2.5876, "coef": 0.5779, "points": 101}, {"variable": "cnt_declines_24h", "bin": "Missing", "woe": 0.7972, "coef": 0.5779, "points": 45}, {"variable": "cnt_merchants_24h", "bin": "(-inf, 1.50)", "woe": 0.7974, "coef": 0.333, "points": 50}, {"variable": "cnt_merchants_24h", "bin": "[1.50, 2.50)", "woe": 0.3518, "coef": 0.333, "points": 54}, {"variable": "cnt_merchants_24h", "bin": "[2.50, 3.50)", "woe": -0.5019, "coef": 0.333, "points": 63}, {"variable": "cnt_merchants_24h", "bin": "[3.50, 4.50)", "woe": -1.059, "coef": 0.333, "points": 68}, {"variable": "cnt_merchants_24h", "bin": "[4.50, inf)", "woe": -1.7695, "coef": 0.333, "points": 75}, {"variable": "hour_of_day", "bin": "(-inf, 4.50)", "woe": -2.0947, "coef": 0.6592, "points": 98}, {"variable": "hour_of_day", "bin": "[4.50, 5.50)", "woe": -2.0905, "coef": 0.6592, "points": 98}, {"variable": "hour_of_day", "bin": "[5.50, 6.50)", "woe": -0.8688, "coef": 0.6592, "points": 74}, {"variable": "hour_of_day", "bin": "[6.50, 8.50)", "woe": 0.1711, "coef": 0.6592, "points": 55}, {"variable": "hour_of_day", "bin": "[8.50, inf)", "woe": 0.3521, "coef": 0.6592, "points": 51}]}, "performance": {"train": {"auc": 0.9457, "gini": 0.8914, "ks": 0.8369}, "oot": {"auc": 0.9354, "gini": 0.8707, "ks": 0.8313}, "n_train": 179981, "events_train": 385, "n_oot": 59918, "events_oot": 95}, "strategy": [{"cutoff": 380, "alerts": 14939, "alert_rate": 0.24932, "fraud_caught": 86, "detection": 0.9053, "fraud_usd_caught": 11278.0, "false_pos_ratio": 172.7}, {"cutoff": 400, "alerts": 10073, "alert_rate": 0.16811, "fraud_caught": 85, "detection": 0.8947, "fraud_usd_caught": 11223.0, "false_pos_ratio": 117.5}, {"cutoff": 420, "alerts": 7219, "alert_rate": 0.12048, "fraud_caught": 83, "detection": 0.8737, "fraud_usd_caught": 10784.0, "false_pos_ratio": 86.0}, {"cutoff": 440, "alerts": 4684, "alert_rate": 0.07817, "fraud_caught": 81, "detection": 0.8526, "fraud_usd_caught": 10733.0, "false_pos_ratio": 56.8}, {"cutoff": 460, "alerts": 2804, "alert_rate": 0.0468, "fraud_caught": 81, "detection": 0.8526, "fraud_usd_caught": 10733.0, "false_pos_ratio": 33.6}, {"cutoff": 480, "alerts": 1560, "alert_rate": 0.02604, "fraud_caught": 81, "detection": 0.8526, "fraud_usd_caught": 10733.0, "false_pos_ratio": 18.3}, {"cutoff": 500, "alerts": 869, "alert_rate": 0.0145, "fraud_caught": 76, "detection": 0.8, "fraud_usd_caught": 10477.0, "false_pos_ratio": 10.4}, {"cutoff": 520, "alerts": 524, "alert_rate": 0.00875, "fraud_caught": 73, "detection": 0.7684, "fraud_usd_caught": 10230.0, "false_pos_ratio": 6.2}, {"cutoff": 540, "alerts": 331, "alert_rate": 0.00552, "fraud_caught": 69, "detection": 0.7263, "fraud_usd_caught": 9989.0, "false_pos_ratio": 3.8}, {"cutoff": 560, "alerts": 195, "alert_rate": 0.00325, "fraud_caught": 66, "detection": 0.6947, "fraud_usd_caught": 9518.0, "false_pos_ratio": 2.0}, {"cutoff": 580, "alerts": 139, "alert_rate": 0.00232, "fraud_caught": 65, "detection": 0.6842, "fraud_usd_caught": 9285.0, "false_pos_ratio": 1.1}, {"cutoff": 600, "alerts": 92, "alert_rate": 0.00154, "fraud_caught": 61, "detection": 0.6421, "fraud_usd_caught": 9086.0, "false_pos_ratio": 0.5}, {"cutoff": 620, "alerts": 62, "alert_rate": 0.00103, "fraud_caught": 49, "detection": 0.5158, "fraud_usd_caught": 7787.0, "false_pos_ratio": 0.3}, {"cutoff": 640, "alerts": 49, "alert_rate": 0.00082, "fraud_caught": 42, "detection": 0.4421, "fraud_usd_caught": 6988.0, "false_pos_ratio": 0.2}, {"cutoff": 660, "alerts": 37, "alert_rate": 0.00062, "fraud_caught": 35, "detection": 0.3684, "fraud_usd_caught": 5649.0, "false_pos_ratio": 0.1}, {"cutoff": 680, "alerts": 23, "alert_rate": 0.00038, "fraud_caught": 22, "detection": 0.2316, "fraud_usd_caught": 3919.0, "false_pos_ratio": 0.0}, {"cutoff": 700, "alerts": 12, "alert_rate": 0.0002, "fraud_caught": 11, "detection": 0.1158, "fraud_usd_caught": 2357.0, "false_pos_ratio": 0.1}, {"cutoff": 720, "alerts": 7, "alert_rate": 0.00012, "fraud_caught": 7, "detection": 0.0737, "fraud_usd_caught": 923.0, "false_pos_ratio": 0.0}, {"cutoff": 740, "alerts": 2, "alert_rate": 3e-05, "fraud_caught": 2, "detection": 0.0211, "fraud_usd_caught": 320.0, "false_pos_ratio": 0.0}, {"cutoff": 760, "alerts": 1, "alert_rate": 2e-05, "fraud_caught": 1, "detection": 0.0105, "fraud_usd_caught": 179.0, "false_pos_ratio": 0.0}, {"cutoff": 780, "alerts": 0, "alert_rate": 0.0, "fraud_caught": 0, "detection": 0.0, "fraud_usd_caught": 0.0, "false_pos_ratio": 0.0}, {"cutoff": 800, "alerts": 0, "alert_rate": 0.0, "fraud_caught": 0, "detection": 0.0, "fraud_usd_caught": 0.0, "false_pos_ratio": 0.0}], "hist": {"edges": [300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 720, 740, 760, 780, 800, 820, 840, 860], "all": [0, 21225, 10486, 13268, 4866, 2854, 2535, 1880, 1244, 691, 345, 193, 136, 56, 47, 30, 13, 12, 14, 11, 5, 5, 1, 1, 0, 0, 0, 0], "fraud": [0, 3, 4, 2, 1, 2, 2, 0, 0, 5, 3, 4, 3, 1, 4, 12, 7, 7, 13, 11, 4, 5, 1, 1, 0, 0, 0, 0]}}}, "abt": {"rows": 360097, "events": 1131, "event_rate": 0.00314, "by_channel_sample": [{"channel": "CNP", "sample": "oot", "count": 30639, "sum": 199}, {"channel": "CNP", "sample": "train", "count": 89559, "sum": 452}, {"channel": "CP", "sample": "oot", "count": 59918, "sum": 95}, {"channel": "CP", "sample": "train", "count": 179981, "sum": 385}], "by_type": {"counterfeit": 400, "card_testing": 348, "low_and_slow": 216, "account_takeover": 167}, "by_month": [{"m": "2026-06", "count": 87940, "sum": 256}, {"m": "2026-07", "count": 90864, "sum": 244}, {"m": "2026-08", "count": 90736, "sum": 337}, {"m": "2026-09", "count": 87587, "sum": 290}, {"m": "2026-10", "count": 2970, "sum": 4}]}, "sources": {"card_authorizations": {"rows": 546535, "mode": "STREAMING", "columns": [{"name": "txn_id", "type": "str"}, {"name": "card_token", "type": "str"}, {"name": "customer_id", "type": "str"}, {"name": "txn_ts", "type": "datetime64[us]"}, {"name": "amount_usd", "type": "float64"}, {"name": "mcc", "type": "str"}, {"name": "merchant_category", "type": "str"}, {"name": "merchant_id", "type": "str"}, {"name": "merchant_state", "type": "str"}, {"name": "channel", "type": "str"}, {"name": "device_id", "type": "str"}, {"name": "terminal_id", "type": "str"}, {"name": "auth_response", "type": "str"}, {"name": "ingest_ts", "type": "datetime64[us]"}, {"name": "kafka_partition", "type": "int64"}], "preview": [{"txn_id": "A1000000000", "card_token": "tok_333495855869", "customer_id": "C100901", "txn_ts": "2026-06-01T00:00:01.000", "amount_usd": 21.9, "mcc": "5812", "merchant_category": "Restaurants", "merchant_id": "M51127", "merchant_state": "CA", "channel": "CP", "device_id": null, "terminal_id": "T71127", "auth_response": "APPROVED", "ingest_ts": "2026-06-01T00:00:02.175", "kafka_partition": 4}, {"txn_id": "A1000000001", "card_token": "tok_958580364040", "customer_id": "C105747", "txn_ts": "2026-06-01T00:01:09.000", "amount_usd": 40.95, "mcc": "5812", "merchant_category": "Restaurants", "merchant_id": "M50780", "merchant_state": "GA", "channel": "CNP", "device_id": "D057470", "terminal_id": null, "auth_response": "APPROVED", "ingest_ts": "2026-06-01T00:01:09.569", "kafka_partition": 0}, {"txn_id": "A1000000002", "card_token": "tok_326539577574", "customer_id": "C103407", "txn_ts": "2026-06-01T00:01:55.000", "amount_usd": 437.25, "mcc": "5732", "merchant_category": "Electronics", "merchant_id": "M50722", "merchant_state": "CA", "channel": "CNP", "device_id": "D034070", "terminal_id": null, "auth_response": "APPROVED", "ingest_ts": "2026-06-01T00:01:55.523", "kafka_partition": 2}, {"txn_id": "A1000000003", "card_token": "tok_972258739612", "customer_id": "C100103", "txn_ts": "2026-06-01T00:02:16.000", "amount_usd": 106.5, "mcc": "5311", "merchant_category": "Department stores", "merchant_id": "M50614", "merchant_state": "AZ", "channel": "CP", "device_id": null, "terminal_id": "T70614", "auth_response": "APPROVED", "ingest_ts": "2026-06-01T00:02:17.410", "kafka_partition": 5}, {"txn_id": "A1000000004", "card_token": "tok_387008666956", "customer_id": "C104786", "txn_ts": "2026-06-01T00:03:38.000", "amount_usd": 33.55, "mcc": "5812", "merchant_category": "Restaurants", "merchant_id": "M52105", "merchant_state": "PA", "channel": "CNP", "device_id": "D047860", "terminal_id": null, "auth_response": "APPROVED", "ingest_ts": "2026-06-01T00:03:38.452", "kafka_partition": 0}, {"txn_id": "A1000000005", "card_token": "tok_815275502575", "customer_id": "C101350", "txn_ts": "2026-06-01T00:03:51.000", "amount_usd": 248.13, "mcc": "5311", "merchant_category": "Department stores", "merchant_id": "M50410", "merchant_state": "FL", "channel": "CNP", "device_id": "D013501", "terminal_id": null, "auth_response": "APPROVED", "ingest_ts": "2026-06-01T00:03:51.226", "kafka_partition": 0}], "time_col": "txn_ts", "min_ts": "2026-06-01 00:00:01", "max_ts": "2026-10-28 23:59:53"}, "pos_terminal_events": {"rows": 364910, "mode": "STREAMING", "columns": [{"name": "txn_id", "type": "str"}, {"name": "terminal_id", "type": "str"}, {"name": "merchant_id", "type": "str"}, {"name": "event_ts", "type": "datetime64[us]"}, {"name": "entry_mode", "type": "str"}, {"name": "pin_verified", "type": "bool"}, {"name": "terminal_state", "type": "str"}, {"name": "terminal_type", "type": "str"}, {"name": "cardholder_present", "type": "bool"}], "preview": [{"txn_id": "A1000000000", "terminal_id": "T71127", "merchant_id": "M51127", "event_ts": "2026-05-31T23:59:59.395", "entry_mode": "chip", "pin_verified": false, "terminal_state": "CA", "terminal_type": "countertop", "cardholder_present": true}, {"txn_id": "A1000000003", "terminal_id": "T70614", "merchant_id": "M50614", "event_ts": "2026-06-01T00:02:15.560", "entry_mode": "chip", "pin_verified": false, "terminal_state": "AZ", "terminal_type": "unattended", "cardholder_present": true}, {"txn_id": "A1000000006", "terminal_id": "T70994", "merchant_id": "M50994", "event_ts": "2026-06-01T00:06:18.256", "entry_mode": "contactless", "pin_verified": true, "terminal_state": "CA", "terminal_type": "mPOS", "cardholder_present": true}, {"txn_id": "A1000000007", "terminal_id": "T71932", "merchant_id": "M51932", "event_ts": "2026-06-01T00:06:48.635", "entry_mode": "contactless", "pin_verified": false, "terminal_state": "VA", "terminal_type": "countertop", "cardholder_present": true}, {"txn_id": "A1000000009", "terminal_id": "T70650", "merchant_id": "M50650", "event_ts": "2026-06-01T00:07:34.248", "entry_mode": "chip", "pin_verified": true, "terminal_state": "AZ", "terminal_type": "countertop", "cardholder_present": true}, {"txn_id": "A1000000010", "terminal_id": "T70493", "merchant_id": "M50493", "event_ts": "2026-06-01T00:13:07.180", "entry_mode": "contactless", "pin_verified": true, "terminal_state": "PA", "terminal_type": "mPOS", "cardholder_present": true}], "time_col": "event_ts", "min_ts": "2026-05-31 23:59:59", "max_ts": "2026-10-28 23:59:50"}, "customer_profile": {"rows": 6000, "mode": "CDC", "columns": [{"name": "customer_id", "type": "str"}, {"name": "card_token", "type": "str"}, {"name": "product", "type": "str"}, {"name": "card_network", "type": "str"}, {"name": "account_open_date", "type": "string"}, {"name": "tenure_months", "type": "int64"}, {"name": "credit_limit", "type": "int64"}, {"name": "home_state", "type": "str"}, {"name": "age_band", "type": "str"}, {"name": "digital_enrolled", "type": "bool"}, {"name": "_cdc_op", "type": "str"}, {"name": "_source_system", "type": "str"}, {"name": "_commit_ts", "type": "datetime64[us]"}], "preview": [{"customer_id": "C100000", "card_token": "tok_796560443700", "product": "Mastercard Credit", "card_network": "Mastercard", "account_open_date": "2021-04-28T00:00:00.000", "tenure_months": 62, "credit_limit": 5300, "home_state": "NC", "age_band": "36-50", "digital_enrolled": false, "_cdc_op": "UPSERT", "_source_system": "ORACLE_CORE.CUST_MASTER", "_commit_ts": "2026-04-20T00:00:00.000"}, {"customer_id": "C100001", "card_token": "tok_494990595776", "product": "Mastercard Credit", "card_network": "Mastercard", "account_open_date": "2023-06-17T00:00:00.000", "tenure_months": 36, "credit_limit": 5400, "home_state": "FL", "age_band": "65+", "digital_enrolled": false, "_cdc_op": "UPSERT", "_source_system": "ORACLE_CORE.CUST_MASTER", "_commit_ts": "2025-09-28T00:00:00.000"}, {"customer_id": "C100002", "card_token": "tok_872738127920", "product": "Mastercard Debit", "card_network": "Mastercard", "account_open_date": "2024-09-09T00:00:00.000", "tenure_months": 21, "credit_limit": 0, "home_state": "AZ", "age_band": "26-35", "digital_enrolled": true, "_cdc_op": "UPSERT", "_source_system": "ORACLE_CORE.CUST_MASTER", "_commit_ts": "2025-12-16T00:00:00.000"}, {"customer_id": "C100003", "card_token": "tok_727631226153", "product": "Mastercard Credit", "card_network": "Mastercard", "account_open_date": "2022-07-22T00:00:00.000", "tenure_months": 47, "credit_limit": 7200, "home_state": "FL", "age_band": "65+", "digital_enrolled": true, "_cdc_op": "UPSERT", "_source_system": "ORACLE_CORE.CUST_MASTER", "_commit_ts": "2025-11-03T00:00:00.000"}, {"customer_id": "C100004", "card_token": "tok_184759613098", "product": "Mastercard Credit", "card_network": "Mastercard", "account_open_date": "2015-04-30T00:00:00.000", "tenure_months": 135, "credit_limit": 5300, "home_state": "AZ", "age_band": "26-35", "digital_enrolled": true, "_cdc_op": "UPSERT", "_source_system": "ORACLE_CORE.CUST_MASTER", "_commit_ts": "2025-06-27T00:00:00.000"}, {"customer_id": "C100005", "card_token": "tok_978060116473", "product": "Mastercard Credit", "card_network": "Mastercard", "account_open_date": "2022-12-19T00:00:00.000", "tenure_months": 42, "credit_limit": 9100, "home_state": "FL", "age_band": "26-35", "digital_enrolled": true, "_cdc_op": "UPSERT", "_source_system": "ORACLE_CORE.CUST_MASTER", "_commit_ts": "2026-01-22T00:00:00.000"}], "time_col": "_commit_ts", "min_ts": "2025-04-28 00:00:00", "max_ts": "2026-06-01 00:00:00"}, "digital_device_sessions": {"rows": 235773, "mode": "STREAMING", "columns": [{"name": "session_id", "type": "str"}, {"name": "customer_id", "type": "str"}, {"name": "device_id", "type": "str"}, {"name": "event_ts", "type": "datetime64[us]"}, {"name": "event_type", "type": "str"}, {"name": "ip_country", "type": "str"}, {"name": "is_emulator", "type": "bool"}], "preview": [{"session_id": "S100000000", "customer_id": "C102756", "device_id": "D027561", "event_ts": "2023-12-15T00:00:00.000", "event_type": "device_registered", "ip_country": "US", "is_emulator": false}, {"session_id": "S100000001", "customer_id": "C101872", "device_id": "D018720", "event_ts": "2023-12-15T00:00:00.000", "event_type": "device_registered", "ip_country": "US", "is_emulator": false}, {"session_id": "S100000002", "customer_id": "C100032", "device_id": "D000320", "event_ts": "2023-12-15T00:00:00.000", "event_type": "device_registered", "ip_country": "US", "is_emulator": false}, {"session_id": "S100000003", "customer_id": "C105012", "device_id": "D050120", "event_ts": "2023-12-15T00:00:00.000", "event_type": "device_registered", "ip_country": "US", "is_emulator": false}, {"session_id": "S100000004", "customer_id": "C105566", "device_id": "D055661", "event_ts": "2023-12-15T00:00:00.000", "event_type": "device_registered", "ip_country": "US", "is_emulator": false}, {"session_id": "S100000005", "customer_id": "C101781", "device_id": "D017811", "event_ts": "2023-12-15T00:00:00.000", "event_type": "device_registered", "ip_country": "US", "is_emulator": false}], "time_col": "event_ts", "min_ts": "2023-12-15 00:00:00", "max_ts": "2026-10-28 23:59:57"}, "account_change_events": {"rows": 742, "mode": "CDC", "columns": [{"name": "change_id", "type": "str"}, {"name": "customer_id", "type": "str"}, {"name": "change_ts", "type": "datetime64[us]"}, {"name": "change_type", "type": "str"}, {"name": "change_channel", "type": "str"}, {"name": "_source_system", "type": "str"}], "preview": [{"change_id": "CHG700000", "customer_id": "C100400", "change_ts": "2026-06-01T09:54:11.000", "change_type": "email", "change_channel": "mobile", "_source_system": "ORACLE_CORE.ACCT_CHANGE_LOG"}, {"change_id": "CHG700001", "customer_id": "C102031", "change_ts": "2026-06-01T14:40:24.000", "change_type": "password_reset", "change_channel": "call_center", "_source_system": "ORACLE_CORE.ACCT_CHANGE_LOG"}, {"change_id": "CHG700002", "customer_id": "C102481", "change_ts": "2026-06-01T16:15:14.000", "change_type": "address", "change_channel": "branch", "_source_system": "ORACLE_CORE.ACCT_CHANGE_LOG"}, {"change_id": "CHG700003", "customer_id": "C100379", "change_ts": "2026-06-01T22:38:54.000", "change_type": "password_reset", "change_channel": "mobile", "_source_system": "ORACLE_CORE.ACCT_CHANGE_LOG"}, {"change_id": "CHG700004", "customer_id": "C103556", "change_ts": "2026-06-02T08:37:42.000", "change_type": "card_reissue", "change_channel": "web", "_source_system": "ORACLE_CORE.ACCT_CHANGE_LOG"}, {"change_id": "CHG700005", "customer_id": "C103663", "change_ts": "2026-06-02T11:06:15.000", "change_type": "phone", "change_channel": "call_center", "_source_system": "ORACLE_CORE.ACCT_CHANGE_LOG"}], "time_col": "change_ts", "min_ts": "2026-06-01 09:54:11", "max_ts": "2026-10-28 20:07:59"}, "fraud_confirmed_cases": {"rows": 2082, "mode": "BATCH", "columns": [{"name": "txn_id", "type": "str"}, {"name": "card_token", "type": "str"}, {"name": "customer_id", "type": "str"}, {"name": "reported_ts", "type": "datetime64[us]"}, {"name": "confirmed_ts", "type": "datetime64[us]"}, {"name": "fraud_type", "type": "str"}, {"name": "report_source", "type": "str"}, {"name": "case_status", "type": "str"}, {"name": "case_id", "type": "str"}, {"name": "_source_system", "type": "str"}], "preview": [{"txn_id": "A1000012730", "card_token": "tok_215346043581", "customer_id": "C105575", "reported_ts": "2026-06-09T00:19:51.017", "confirmed_ts": "2026-06-18T23:04:23.006", "fraud_type": "low_and_slow", "report_source": "analyst_review", "case_status": "CONFIRMED_FRAUD", "case_id": "CASE900000", "_source_system": "CASE_MGMT + NETWORK_CHARGEBACKS"}, {"txn_id": "A1000013548", "card_token": "tok_228054680700", "customer_id": "C104675", "reported_ts": "2026-06-08T12:25:09.664", "confirmed_ts": "2026-07-21T17:17:04.057", "fraud_type": "low_and_slow", "report_source": "customer_claim", "case_status": "CONFIRMED_FRAUD", "case_id": "CASE900001", "_source_system": "CASE_MGMT + NETWORK_CHARGEBACKS"}, {"txn_id": "A1000015703", "card_token": "tok_429753204843", "customer_id": "C100314", "reported_ts": "2026-06-07T18:14:01.681", "confirmed_ts": "2026-08-20T06:49:20.064", "fraud_type": "account_takeover", "report_source": "customer_claim", "case_status": "CONFIRMED_FRAUD", "case_id": "CASE900002", "_source_system": "CASE_MGMT + NETWORK_CHARGEBACKS"}, {"txn_id": "A1000015798", "card_token": "tok_745317525486", "customer_id": "C103745", "reported_ts": "2026-06-11T03:39:10.575", "confirmed_ts": "2026-07-14T01:54:56.111", "fraud_type": "counterfeit", "report_source": "chargeback", "case_status": "CONFIRMED_FRAUD", "case_id": "CASE900003", "_source_system": "CASE_MGMT + NETWORK_CHARGEBACKS"}, {"txn_id": "A1000017033", "card_token": "tok_745317525486", "customer_id": "C103745", "reported_ts": "2026-06-15T07:55:34.868", "confirmed_ts": "2026-07-15T07:54:49.983", "fraud_type": "counterfeit", "report_source": "chargeback", "case_status": "CONFIRMED_FRAUD", "case_id": "CASE900004", "_source_system": "CASE_MGMT + NETWORK_CHARGEBACKS"}, {"txn_id": "A1000017346", "card_token": "tok_861830682461", "customer_id": "C100941", "reported_ts": "2026-06-13T19:54:02.113", "confirmed_ts": "2026-07-12T07:37:26.570", "fraud_type": "account_takeover", "report_source": "chargeback", "case_status": "CONFIRMED_FRAUD", "case_id": "CASE900005", "_source_system": "CASE_MGMT + NETWORK_CHARGEBACKS"}], "time_col": "reported_ts", "min_ts": "2026-06-07 18:14:01", "max_ts": "2027-01-11 06:49:38"}}, "nl_variables": [{"name": "cnt_cnp_small_10m", "prompt": "Number of card-not-present transactions under $5 on this card in the last 10 minutes", "pattern": "Card testing", "sources": ["card_authorizations"], "sql": "SUM(CASE WHEN channel = 'CNP' AND amount_usd < 5 THEN 1 ELSE 0 END) OVER (\n    PARTITION BY card_token ORDER BY ts_sec\n    RANGE BETWEEN 600 PRECEDING AND CURRENT ROW)"}, {"name": "days_since_contact_change", "prompt": "Days since the last phone or email change on the account, at the time of the transaction", "pattern": "Account takeover", "sources": ["card_authorizations", "account_change_events"], "sql": "(ts_sec - MAX(CASE WHEN change_type IN ('phone','email') THEN ts_sec END) OVER (\n    PARTITION BY customer_id ORDER BY ts_sec, ev_order\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)) / 86400.0"}, {"name": "is_new_device_30d", "prompt": "Is this transaction from a device first registered in the last 30 days?", "pattern": "Account takeover / card testing", "sources": ["card_authorizations", "digital_device_sessions"], "sql": "CASE WHEN device_id IS NULL THEN 0\n     WHEN (ts_sec - device_registered_sec) < 30 * 86400 THEN 1 ELSE 0 END"}, {"name": "amt_ratio_mcc_90d", "prompt": "Transaction amount compared with this card's average at the same merchant category over the last 90 days", "pattern": "Spend spike", "sources": ["card_authorizations"], "sql": "amount_usd / NULLIF(AVG(amount_usd) OVER (\n    PARTITION BY card_token, mcc ORDER BY ts_sec\n    RANGE BETWEEN 7776000 PRECEDING AND 1 PRECEDING), 0)"}], "nl_profiles": {"cnt_cnp_small_10m": {"buckets": [{"lo": 0.0, "hi": 0.0, "n": 353008, "fraud_rate": 0.00229}, {"lo": 1.0, "hi": 1.0, "n": 6110, "fraud_rate": 0.00606}, {"lo": 2.0, "hi": 2.0, "n": 223, "fraud_rate": 0.16592}, {"lo": 3.0, "hi": 4.0, "n": 414, "fraud_rate": 0.17874}, {"lo": 5.0, "hi": 12.0, "n": 342, "fraud_rate": 0.51462}], "missing_pct": 0.0, "missing_fraud_rate": null, "sample": [{"txn_id": "A1000345607", "txn_ts": "2026-09-03T18:21:41.364", "channel": "CNP", "amount_usd": 4.13, "cnt_cnp_small_10m": 12, "target_fraud": 1}, {"txn_id": "A1000397285", "txn_ts": "2026-09-18T00:37:31.317", "channel": "CNP", "amount_usd": 3.33, "cnt_cnp_small_10m": 12, "target_fraud": 1}, {"txn_id": "A1000212294", "txn_ts": "2026-07-29T08:41:17.801", "channel": "CNP", "amount_usd": 3.69, "cnt_cnp_small_10m": 12, "target_fraud": 1}, {"txn_id": "A1000299485", "txn_ts": "2026-08-22T04:22:35.094", "channel": "CNP", "amount_usd": 2.54, "cnt_cnp_small_10m": 12, "target_fraud": 1}, {"txn_id": "A1000397289", "txn_ts": "2026-09-18T00:39:52.317", "channel": "CNP", "amount_usd": 0.65, "cnt_cnp_small_10m": 12, "target_fraud": 1}]}, "days_since_contact_change": {"buckets": [{"lo": 0.003, "hi": 0.999, "n": 99, "fraud_rate": 0.0404}, {"lo": 1.011, "hi": 2.997, "n": 364, "fraud_rate": 0.43407}, {"lo": 3.006, "hi": 6.989, "n": 385, "fraud_rate": 0.03636}, {"lo": 7.002, "hi": 29.998, "n": 1850, "fraud_rate": 0.00757}, {"lo": 30.004, "hi": 89.902, "n": 2789, "fraud_rate": 0.00072}, {"lo": 90.06, "hi": 122.345, "n": 509, "fraud_rate": 0.0}], "missing_pct": 0.9833, "missing_fraud_rate": 0.00265, "sample": [{"txn_id": "A1000447422", "txn_ts": "2026-10-01T18:11:23.000", "channel": "CP", "amount_usd": 21.12, "days_since_contact_change": 122.3452778, "target_fraud": 0}, {"txn_id": "A1000445729", "txn_ts": "2026-10-01T11:25:32.000", "channel": "CP", "amount_usd": 19.04, "days_since_contact_change": 120.5862616, "target_fraud": 0}, {"txn_id": "A1000445272", "txn_ts": "2026-10-01T09:08:39.000", "channel": "CNP", "amount_usd": 13.57, "days_since_contact_change": 120.4912037, "target_fraud": 0}, {"txn_id": "A1000444616", "txn_ts": "2026-09-30T22:36:16.000", "channel": "CNP", "amount_usd": 17.28, "days_since_contact_change": 120.1303241, "target_fraud": 0}, {"txn_id": "A1000444445", "txn_ts": "2026-09-30T21:26:55.000", "channel": "CP", "amount_usd": 49.52, "days_since_contact_change": 120.0821644, "target_fraud": 0}]}, "is_new_device_30d": {"buckets": [{"lo": 0.0, "hi": 0.0, "n": 358565, "fraud_rate": 0.00172}, {"lo": 1.0, "hi": 1.0, "n": 1532, "fraud_rate": 0.33616}], "missing_pct": 0.0, "missing_fraud_rate": null, "sample": [{"txn_id": "A1000072914", "txn_ts": "2026-06-20T21:55:54.765", "channel": "CNP", "amount_usd": 1.06, "is_new_device_30d": 1, "target_fraud": 1}, {"txn_id": "A1000270454", "txn_ts": "2026-08-14T07:58:04.000", "channel": "CNP", "amount_usd": 10.1, "is_new_device_30d": 1, "target_fraud": 0}, {"txn_id": "A1000398800", "txn_ts": "2026-09-18T13:40:45.000", "channel": "CNP", "amount_usd": 28.41, "is_new_device_30d": 1, "target_fraud": 0}, {"txn_id": "A1000391682", "txn_ts": "2026-09-16T14:18:12.000", "channel": "CNP", "amount_usd": 45.38, "is_new_device_30d": 1, "target_fraud": 0}, {"txn_id": "A1000072931", "txn_ts": "2026-06-20T21:59:10.765", "channel": "CNP", "amount_usd": 3.74, "is_new_device_30d": 1, "target_fraud": 1}]}, "amt_ratio_mcc_90d": {"buckets": [{"lo": 0.01, "hi": 0.5, "n": 60461, "fraud_rate": 0.0061}, {"lo": 0.5, "hi": 1.0, "n": 118744, "fraud_rate": 0.00168}, {"lo": 1.0, "hi": 2.0, "n": 99642, "fraud_rate": 0.0021}, {"lo": 2.0, "hi": 3.0, "n": 21314, "fraud_rate": 0.00408}, {"lo": 3.0, "hi": 4.999, "n": 9651, "fraud_rate": 0.00591}, {"lo": 5.0, "hi": 138.26, "n": 4189, "fraud_rate": 0.01385}], "missing_pct": 0.128, "missing_fraud_rate": 0.0033, "sample": [{"txn_id": "A1000387673", "txn_ts": "2026-09-15T12:41:11.000", "channel": "CP", "amount_usd": 100.93, "amt_ratio_mcc_90d": 138.2602739726, "target_fraud": 0}, {"txn_id": "A1000352375", "txn_ts": "2026-09-05T16:34:45.000", "channel": "CP", "amount_usd": 252.48, "amt_ratio_mcc_90d": 132.8842105263, "target_fraud": 0}, {"txn_id": "A1000321634", "txn_ts": "2026-08-28T08:46:35.000", "channel": "CNP", "amount_usd": 1269.91, "amt_ratio_mcc_90d": 126.6111665005, "target_fraud": 0}, {"txn_id": "A1000046288", "txn_ts": "2026-06-13T18:37:16.000", "channel": "CNP", "amount_usd": 62.06, "amt_ratio_mcc_90d": 76.6172839506, "target_fraud": 0}, {"txn_id": "A1000177859", "txn_ts": "2026-07-19T18:15:03.000", "channel": "CNP", "amount_usd": 592.31, "amt_ratio_mcc_90d": 64.1722643554, "target_fraud": 0}]}}, "feature_store": {"rows": 546535, "columns": ["txn_id", "card_token", "customer_id", "txn_ts", "channel", "product", "card_network", "mcc", "amount_usd", "cnt_cnp_small_10m", "days_since_contact_change", "is_new_device_30d", "amt_ratio_mcc_90d", "cnt_txn_1h", "sum_amt_24h", "cnt_merchants_24h", "cnt_declines_24h", "amt_zscore_90d", "device_age_days", "utilization_30d", "cnt_acct_changes_7d", "cnt_failed_logins_24h", "foreign_ip_session_24h", "device_emulator", "is_magstripe_or_keyed", "pin_verified", "terminal_out_of_state", "hour_of_day", "tenure_months", "credit_limit"]}, "samples": {"A": [{"txn_id": "A1000360901", "channel": "CNP", "device_age_days": 0.4862153, "is_new_device_30d": 1, "cnt_cnp_small_10m": 0, "cnt_txn_1h": 1, "cnt_declines_24h": 1.0, "cnt_merchants_24h": 6, "amount_usd": 1028.3, "cnt_acct_changes_7d": 0, "target_fraud": 1, "target_fraud_type": "card_testing"}, {"txn_id": "A1000382875", "channel": "CNP", "device_age_days": 0.3519097, "is_new_device_30d": 1, "cnt_cnp_small_10m": 0, "cnt_txn_1h": 1, "cnt_declines_24h": 0.0, "cnt_merchants_24h": 4, "amount_usd": 704.89, "cnt_acct_changes_7d": 2, "target_fraud": 1, "target_fraud_type": "account_takeover"}, {"txn_id": "A1000368069", "channel": "CNP", "device_age_days": 964.8672801, "is_new_device_30d": 0, "cnt_cnp_small_10m": 0, "cnt_txn_1h": 2, "cnt_declines_24h": 0.0, "cnt_merchants_24h": 4, "amount_usd": 20.85, "cnt_acct_changes_7d": 0, "target_fraud": 0, "target_fraud_type": null}, {"txn_id": "A1000385380", "channel": "CNP", "device_age_days": 23.0803819, "is_new_device_30d": 1, "cnt_cnp_small_10m": 0, "cnt_txn_1h": 1, "cnt_declines_24h": 0.0, "cnt_merchants_24h": 2, "amount_usd": 18.43, "cnt_acct_changes_7d": 0, "target_fraud": 0, "target_fraud_type": null}], "B": [{"txn_id": "A1000374387", "channel": "CP", "terminal_out_of_state": 1.0, "is_magstripe_or_keyed": 1.0, "mcc": "5541", "sum_amt_24h": 730.42, "amount_usd": 668.06, "cnt_declines_24h": 1.0, "cnt_merchants_24h": 2, "hour_of_day": 17, "target_fraud": 1, "target_fraud_type": "counterfeit"}, {"txn_id": "A1000344080", "channel": "CP", "terminal_out_of_state": 1.0, "is_magstripe_or_keyed": 1.0, "mcc": "5999", "sum_amt_24h": 1226.96, "amount_usd": 559.24, "cnt_declines_24h": 2.0, "cnt_merchants_24h": 5, "hour_of_day": 12, "target_fraud": 1, "target_fraud_type": "counterfeit"}, {"txn_id": "A1000441672", "channel": "CP", "terminal_out_of_state": 0.0, "is_magstripe_or_keyed": 0.0, "mcc": "5812", "sum_amt_24h": 162.46, "amount_usd": 37.7, "cnt_declines_24h": 0.0, "cnt_merchants_24h": 4, "hour_of_day": 9, "target_fraud": 0, "target_fraud_type": null}, {"txn_id": "A1000409420", "channel": "CP", "terminal_out_of_state": 0.0, "is_magstripe_or_keyed": 0.0, "mcc": "5912", "sum_amt_24h": 44.52, "amount_usd": 21.25, "cnt_declines_24h": 0.0, "cnt_merchants_24h": 2, "hour_of_day": 12, "target_fraud": 0, "target_fraud_type": null}]}, "abt_options": [{"networks": ["Mastercard"], "channels": ["CNP"], "perf_days": 30, "rows": 146356, "events": 538, "labels_captured": 0.6292, "train_rows": 89559, "oot_rows": 56797, "by_month": [{"m": "2026-06", "count": 29344, "sum": 79}, {"m": "2026-07", "count": 30046, "sum": 90}, {"m": "2026-08", "count": 30169, "sum": 127}, {"m": "2026-09", "count": 29620, "sum": 125}, {"m": "2026-10", "count": 27177, "sum": 117}]}, {"networks": ["Mastercard"], "channels": ["CNP"], "perf_days": 60, "rows": 120198, "events": 651, "labels_captured": 0.963, "train_rows": 89559, "oot_rows": 30639, "by_month": [{"m": "2026-06", "count": 29344, "sum": 119}, {"m": "2026-07", "count": 30046, "sum": 129}, {"m": "2026-08", "count": 30169, "sum": 204}, {"m": "2026-09", "count": 29620, "sum": 197}, {"m": "2026-10", "count": 1019, "sum": 2}]}, {"networks": ["Mastercard"], "channels": ["CNP"], "perf_days": 90, "rows": 90545, "events": 484, "labels_captured": 0.9979, "train_rows": 89559, "oot_rows": 986, "by_month": [{"m": "2026-06", "count": 29344, "sum": 127}, {"m": "2026-07", "count": 30046, "sum": 133}, {"m": "2026-08", "count": 30169, "sum": 215}, {"m": "2026-09", "count": 986, "sum": 9}]}, {"networks": ["Mastercard"], "channels": ["CP"], "perf_days": 30, "rows": 292442, "events": 390, "labels_captured": 0.6489, "train_rows": 179981, "oot_rows": 112461, "by_month": [{"m": "2026-06", "count": 58596, "sum": 98}, {"m": "2026-07", "count": 60818, "sum": 67}, {"m": "2026-08", "count": 60567, "sum": 91}, {"m": "2026-09", "count": 57967, "sum": 68}, {"m": "2026-10", "count": 54494, "sum": 66}]}, {"networks": ["Mastercard"], "channels": ["CP"], "perf_days": 60, "rows": 239899, "events": 480, "labels_captured": 0.9697, "train_rows": 179981, "oot_rows": 59918, "by_month": [{"m": "2026-06", "count": 58596, "sum": 137}, {"m": "2026-07", "count": 60818, "sum": 115}, {"m": "2026-08", "count": 60567, "sum": 133}, {"m": "2026-09", "count": 57967, "sum": 93}, {"m": "2026-10", "count": 1951, "sum": 2}]}, {"networks": ["Mastercard"], "channels": ["CP"], "perf_days": 90, "rows": 181972, "events": 404, "labels_captured": 1.0, "train_rows": 179981, "oot_rows": 1991, "by_month": [{"m": "2026-06", "count": 58596, "sum": 143}, {"m": "2026-07", "count": 60818, "sum": 117}, {"m": "2026-08", "count": 60567, "sum": 136}, {"m": "2026-09", "count": 1991, "sum": 8}]}, {"networks": ["Mastercard"], "channels": ["CNP", "CP"], "perf_days": 30, "rows": 438798, "events": 928, "labels_captured": 0.6374, "train_rows": 269540, "oot_rows": 169258, "by_month": [{"m": "2026-06", "count": 87940, "sum": 177}, {"m": "2026-07", "count": 90864, "sum": 157}, {"m": "2026-08", "count": 90736, "sum": 218}, {"m": "2026-09", "count": 87587, "sum": 193}, {"m": "2026-10", "count": 81671, "sum": 183}]}, {"networks": ["Mastercard"], "channels": ["CNP", "CP"], "perf_days": 60, "rows": 360097, "events": 1131, "labels_captured": 0.9658, "train_rows": 269540, "oot_rows": 90557, "by_month": [{"m": "2026-06", "count": 87940, "sum": 256}, {"m": "2026-07", "count": 90864, "sum": 244}, {"m": "2026-08", "count": 90736, "sum": 337}, {"m": "2026-09", "count": 87587, "sum": 290}, {"m": "2026-10", "count": 2970, "sum": 4}]}, {"networks": ["Mastercard"], "channels": ["CNP", "CP"], "perf_days": 90, "rows": 272517, "events": 888, "labels_captured": 0.9989, "train_rows": 269540, "oot_rows": 2977, "by_month": [{"m": "2026-06", "count": 87940, "sum": 270}, {"m": "2026-07", "count": 90864, "sum": 250}, {"m": "2026-08", "count": 90736, "sum": 351}, {"m": "2026-09", "count": 2977, "sum": 17}]}, {"networks": ["Visa"], "channels": ["CNP"], "perf_days": 30, "rows": 35185, "events": 155, "labels_captured": 0.6828, "train_rows": 21623, "oot_rows": 13562, "by_month": [{"m": "2026-06", "count": 7075, "sum": 41}, {"m": "2026-07", "count": 7272, "sum": 27}, {"m": "2026-08", "count": 7276, "sum": 22}, {"m": "2026-09", "count": 7048, "sum": 34}, {"m": "2026-10", "count": 6514, "sum": 31}]}, {"networks": ["Visa"], "channels": ["CNP"], "perf_days": 60, "rows": 28925, "events": 173, "labels_captured": 0.9719, "train_rows": 21623, "oot_rows": 7302, "by_month": [{"m": "2026-06", "count": 7075, "sum": 61}, {"m": "2026-07", "count": 7272, "sum": 32}, {"m": "2026-08", "count": 7276, "sum": 31}, {"m": "2026-09", "count": 7048, "sum": 49}, {"m": "2026-10", "count": 254, "sum": 0}]}, {"networks": ["Visa"], "channels": ["CNP"], "perf_days": 90, "rows": 21876, "events": 131, "labels_captured": 1.0, "train_rows": 21623, "oot_rows": 253, "by_month": [{"m": "2026-06", "count": 7075, "sum": 63}, {"m": "2026-07", "count": 7272, "sum": 34}, {"m": "2026-08", "count": 7276, "sum": 32}, {"m": "2026-09", "count": 253, "sum": 2}]}, {"networks": ["Visa"], "channels": ["CP"], "perf_days": 30, "rows": 72288, "events": 88, "labels_captured": 0.6519, "train_rows": 44328, "oot_rows": 27960, "by_month": [{"m": "2026-06", "count": 14584, "sum": 12}, {"m": "2026-07", "count": 14885, "sum": 11}, {"m": "2026-08", "count": 14859, "sum": 26}, {"m": "2026-09", "count": 14410, "sum": 24}, {"m": "2026-10", "count": 13550, "sum": 15}]}, {"networks": ["Visa"], "channels": ["CP"], "perf_days": 60, "rows": 59221, "events": 111, "labels_captured": 0.9823, "train_rows": 44328, "oot_rows": 14893, "by_month": [{"m": "2026-06", "count": 14584, "sum": 15}, {"m": "2026-07", "count": 14885, "sum": 22}, {"m": "2026-08", "count": 14859, "sum": 40}, {"m": "2026-09", "count": 14410, "sum": 34}, {"m": "2026-10", "count": 483, "sum": 0}]}, {"networks": ["Visa"], "channels": ["CP"], "perf_days": 90, "rows": 44765, "events": 79, "labels_captured": 1.0, "train_rows": 44328, "oot_rows": 437, "by_month": [{"m": "2026-06", "count": 14584, "sum": 15}, {"m": "2026-07", "count": 14885, "sum": 23}, {"m": "2026-08", "count": 14859, "sum": 41}, {"m": "2026-09", "count": 437, "sum": 0}]}, {"networks": ["Visa"], "channels": ["CNP", "CP"], "perf_days": 30, "rows": 107473, "events": 243, "labels_captured": 0.6713, "train_rows": 65951, "oot_rows": 41522, "by_month": [{"m": "2026-06", "count": 21659, "sum": 53}, {"m": "2026-07", "count": 22157, "sum": 38}, {"m": "2026-08", "count": 22135, "sum": 48}, {"m": "2026-09", "count": 21458, "sum": 58}, {"m": "2026-10", "count": 20064, "sum": 46}]}, {"networks": ["Visa"], "channels": ["CNP", "CP"], "perf_days": 60, "rows": 88146, "events": 284, "labels_captured": 0.9759, "train_rows": 65951, "oot_rows": 22195, "by_month": [{"m": "2026-06", "count": 21659, "sum": 76}, {"m": "2026-07", "count": 22157, "sum": 54}, {"m": "2026-08", "count": 22135, "sum": 71}, {"m": "2026-09", "count": 21458, "sum": 83}, {"m": "2026-10", "count": 737, "sum": 0}]}, {"networks": ["Visa"], "channels": ["CNP", "CP"], "perf_days": 90, "rows": 66641, "events": 210, "labels_captured": 1.0, "train_rows": 65951, "oot_rows": 690, "by_month": [{"m": "2026-06", "count": 21659, "sum": 78}, {"m": "2026-07", "count": 22157, "sum": 57}, {"m": "2026-08", "count": 22135, "sum": 73}, {"m": "2026-09", "count": 690, "sum": 2}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CNP"], "perf_days": 30, "rows": 181541, "events": 693, "labels_captured": 0.6405, "train_rows": 111182, "oot_rows": 70359, "by_month": [{"m": "2026-06", "count": 36419, "sum": 120}, {"m": "2026-07", "count": 37318, "sum": 117}, {"m": "2026-08", "count": 37445, "sum": 149}, {"m": "2026-09", "count": 36668, "sum": 159}, {"m": "2026-10", "count": 33691, "sum": 148}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CNP"], "perf_days": 60, "rows": 149123, "events": 824, "labels_captured": 0.9649, "train_rows": 111182, "oot_rows": 37941, "by_month": [{"m": "2026-06", "count": 36419, "sum": 180}, {"m": "2026-07", "count": 37318, "sum": 161}, {"m": "2026-08", "count": 37445, "sum": 235}, {"m": "2026-09", "count": 36668, "sum": 246}, {"m": "2026-10", "count": 1273, "sum": 2}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CNP"], "perf_days": 90, "rows": 112421, "events": 615, "labels_captured": 0.9984, "train_rows": 111182, "oot_rows": 1239, "by_month": [{"m": "2026-06", "count": 36419, "sum": 190}, {"m": "2026-07", "count": 37318, "sum": 167}, {"m": "2026-08", "count": 37445, "sum": 247}, {"m": "2026-09", "count": 1239, "sum": 11}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CP"], "perf_days": 30, "rows": 364730, "events": 478, "labels_captured": 0.6495, "train_rows": 224309, "oot_rows": 140421, "by_month": [{"m": "2026-06", "count": 73180, "sum": 110}, {"m": "2026-07", "count": 75703, "sum": 78}, {"m": "2026-08", "count": 75426, "sum": 117}, {"m": "2026-09", "count": 72377, "sum": 92}, {"m": "2026-10", "count": 68044, "sum": 81}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CP"], "perf_days": 60, "rows": 299120, "events": 591, "labels_captured": 0.972, "train_rows": 224309, "oot_rows": 74811, "by_month": [{"m": "2026-06", "count": 73180, "sum": 152}, {"m": "2026-07", "count": 75703, "sum": 137}, {"m": "2026-08", "count": 75426, "sum": 173}, {"m": "2026-09", "count": 72377, "sum": 127}, {"m": "2026-10", "count": 2434, "sum": 2}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CP"], "perf_days": 90, "rows": 226737, "events": 483, "labels_captured": 1.0, "train_rows": 224309, "oot_rows": 2428, "by_month": [{"m": "2026-06", "count": 73180, "sum": 158}, {"m": "2026-07", "count": 75703, "sum": 140}, {"m": "2026-08", "count": 75426, "sum": 177}, {"m": "2026-09", "count": 2428, "sum": 8}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CNP", "CP"], "perf_days": 30, "rows": 546271, "events": 1171, "labels_captured": 0.6441, "train_rows": 335491, "oot_rows": 210780, "by_month": [{"m": "2026-06", "count": 109599, "sum": 230}, {"m": "2026-07", "count": 113021, "sum": 195}, {"m": "2026-08", "count": 112871, "sum": 266}, {"m": "2026-09", "count": 109045, "sum": 251}, {"m": "2026-10", "count": 101735, "sum": 229}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CNP", "CP"], "perf_days": 60, "rows": 448243, "events": 1415, "labels_captured": 0.9679, "train_rows": 335491, "oot_rows": 112752, "by_month": [{"m": "2026-06", "count": 109599, "sum": 332}, {"m": "2026-07", "count": 113021, "sum": 298}, {"m": "2026-08", "count": 112871, "sum": 408}, {"m": "2026-09", "count": 109045, "sum": 373}, {"m": "2026-10", "count": 3707, "sum": 4}]}, {"networks": ["Mastercard", "Visa"], "channels": ["CNP", "CP"], "perf_days": 90, "rows": 339158, "events": 1098, "labels_captured": 0.9991, "train_rows": 335491, "oot_rows": 3667, "by_month": [{"m": "2026-06", "count": 109599, "sum": 348}, {"m": "2026-07", "count": 113021, "sum": 307}, {"m": "2026-08", "count": 112871, "sum": 424}, {"m": "2026-09", "count": 3667, "sum": 19}]}]};</script>
+<script>
+/* RiskBricks — Fraud Decisioning Studio (demo front end).
+   Reads data/demo.json, produced on Databricks by notebooks 01–04 (or locally by tests/local_run.py).
+   Everything shown is computed from that bundle; "Genie" steps replay precomputed results. */
+
+const TABS = [
+  ["sources", "Data Sources"], ["variables", "Variable Builder"], ["abt", "ABT Builder"],
+  ["fe", "Feature Engineering"], ["model", "Scorecard"], ["deploy", "Strategy & Deploy"]];
+const SCHEMA = "main.riskbricks_demo";
+const S = {
+  tab: "sources", done: {}, profiled: false, selSources: new Set(), openSource: "card_authorizations",
+  generated: [], current: null,
+  abt: { networks: ["Mastercard"], channels: ["CNP", "CP"], perf: 60, built: false, excl: { ff: true, immature: true, test: true } },
+  fe: { model: "A", sub: "sel", sel: { A: new Set(), B: new Set() }, varName: null, cuts: {}, maxBins: 5, fitted: false },
+  sc: { model: "A", registered: {} },
+  dep: { sub: "strategy", cut: {}, sample: 0, impactVar: "cnt_cnp_small_10m" },
+  objs: [],
+};
+let D = null;
+
+/* ---------------- helpers ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fmt = (n, d = 0) => n == null || Number.isNaN(n) ? "—" : Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 1) => x == null ? "—" : (x * 100).toFixed(d) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); }
+function strengthChip(s) { const c = { "Very strong": "vs", "Strong": "s", "Medium": "m", "Weak": "w", "Not predictive": "np" }[s] || "np"; return `<span class="chip ${c}">${s}</span>`; }
+function strengthOf(iv) { return iv < .02 ? "Not predictive" : iv < .1 ? "Weak" : iv < .3 ? "Medium" : iv < .5 ? "Strong" : "Very strong"; }
+function modeChip(m) { return `<span class="chip ${m === "STREAMING" ? "stream" : m === "CDC" ? "cdc" : "batch"}">${m}</span>`; }
+function hl(sql) {
+  return esc(sql)
+    .replace(/(--[^\n]*)/g, '<span class="c">$1</span>')
+    .replace(/'([^'\n]*)'/g, `<span class="s">'$1'</span>`)
+    .replace(/\b(SELECT|FROM|WHERE|AND|OR|CASE|WHEN|THEN|ELSE|END|AS|OVER|PARTITION BY|ORDER BY|RANGE|ROWS|BETWEEN|PRECEDING|CURRENT ROW|UNBOUNDED|LEFT JOIN|JOIN|ON|IN|IS|NULL|NOT|SUM|AVG|MAX|MIN|COUNT|NULLIF|COALESCE|INTERVAL|DAYS|CREATE|OR REPLACE|FUNCTION|RETURNS|RETURN|TABLE|INT|DOUBLE|STRING|def|return|if|elif|else|import|None|is|in|for)\b/g, '<span class="kw">$1</span>')
+    .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="n">$1</span>');
+}
+function addObj(kind, name) { if (!S.objs.find(o => o.name === name)) { S.objs.push({ kind, name }); renderSide(); } }
+function markDone(tab) { S.done[tab] = true; renderSide(); }
+const isNL = v => D.nl_variables.some(x => x.name === v);
+
+/* ---------------- shell ---------------- */
+function renderShell() {
+  $("#tabs").innerHTML = TABS.map(([k, l], i) => `<button data-t="${k}" class="${S.tab === k ? "on" : ""}"><span class="tn">${i + 1}</span>${l}</button>`).join("");
+  $$("#tabs button").forEach(b => b.onclick = () => go(b.dataset.t));
+  $$(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + S.tab));
+  renderSide();
+}
+function renderSide() {
+  $("#steps").innerHTML = TABS.map(([k, l], i) => `<li data-t="${k}" class="${S.tab === k ? "on" : ""} ${S.done[k] ? "done" : ""}"><span class="n">${S.done[k] ? "✓" : i + 1}</span>${l}</li>`).join("");
+  $$("#steps li").forEach(li => li.onclick = () => go(li.dataset.t));
+  const base = [{ kind: "SRC", name: `${S.selSources.size || 0} source tables selected` }, { kind: "FS", name: "fs_txn_features" }];
+  $("#objs").innerHTML = [...base, ...S.objs].map(o => `<div><span class="k">${o.kind}</span><code>${esc(o.name)}</code></div>`).join("");
+}
+function go(t) { S.tab = t; renderShell(); RENDER[t](); window.scrollTo(0, 0); }
+
+/* =========================================================
+   1. DATA SOURCES
+   ========================================================= */
+const SRC_META = {
+  card_authorizations: { role: "Event stream", grain: "authorization", key: "txn_id", entity: "card_token → customer_id", time: "txn_ts", fresh: "12 s ago", via: "Kafka → Lakeflow Declarative Pipeline", use: true },
+  pos_terminal_events: { role: "Event stream", grain: "card-present authorization", key: "txn_id", entity: "terminal_id, merchant_id", time: "event_ts", fresh: "14 s ago", via: "Kafka (acquirer feed) → Lakeflow", use: true },
+  customer_profile: { role: "Profile snapshot", grain: "customer", key: "customer_id", entity: "card_token", time: "_commit_ts", fresh: "3 min ago", via: "Oracle CUST_MASTER → Lakeflow Connect (CDC)", use: true },
+  digital_device_sessions: { role: "Event stream", grain: "digital event", key: "session_id", entity: "customer_id, device_id", time: "event_ts", fresh: "9 s ago", via: "Digital banking events → Kafka → Lakeflow", use: true },
+  account_change_events: { role: "Change log", grain: "account change", key: "change_id", entity: "customer_id", time: "change_ts", fresh: "3 min ago", via: "Oracle ACCT_CHANGE_LOG → Lakeflow Connect (CDC)", use: true },
+  fraud_confirmed_cases: { role: "Label source (target)", grain: "fraud case", key: "case_id", entity: "txn_id", time: "confirmed_ts", fresh: "today 02:10", via: "Case management + network chargebacks, daily batch", use: false, label: true },
+};
+const DECOYS = [
+  { name: "branch_locations", rows: 412, mode: "BATCH", role: "Reference", note: "No transaction-level entity — not used for fraud variables" },
+  { name: "marketing_campaign_responses", rows: 18220, mode: "BATCH", role: "Marketing", note: "Low relevance to payment fraud; contains marketing PII" },
+];
+const SEMANTIC = {
+  card_token: "Card identifier · masked (PCI)", customer_id: "Customer key", txn_id: "Transaction key", amount_usd: "Amount (USD)",
+  txn_ts: "Event time", mcc: "Merchant category code", channel: "CNP / CP indicator", device_id: "Device fingerprint",
+  entry_mode: "POS entry mode", pin_verified: "Cardholder verification", ip_country: "Geo (IP)", change_type: "Account change type",
+  case_status: "Target candidate", confirmed_ts: "Label time (late-arriving)", fraud_type: "Fraud typology", event_type: "Digital event type",
+  home_state: "Customer geography", credit_limit: "Credit line", tenure_months: "Relationship tenure", terminal_state: "Terminal geography",
+};
+
+function renderSources() {
+  const el = $("#tab-sources");
+  const srcs = Object.entries(D.sources);
+  el.innerHTML = `
+  <div class="row" style="align-items:center;margin-bottom:6px">
+    <div><p class="h1">Data sources in Unity Catalog</p>
+    <p class="lead mb0">Everything ingested by Lakeflow lands here: streams from Kafka, CDC from the Oracle core, and batch labels from case management. Pick what the data scientists can build variables on.</p></div>
+    <div style="flex:none;display:flex;gap:8px">
+      <button class="btn o" id="btn-profile">${S.profiled ? "✓ Profiled by Genie" : "✦ Auto-detect with Genie"}</button>
+      <button class="btn p" id="btn-use">Use selected (${S.selSources.size}) →</button>
+    </div>
+  </div>
+  <div id="profile-box"></div>
+  <div class="card">
+    <div class="row" style="align-items:baseline"><h3>${SCHEMA}</h3><span class="note right">${srcs.length + DECOYS.length} tables · ${fmt(srcs.reduce((a, [, v]) => a + v.rows, 0))} rows</span></div>
+    <div class="src-grid mt">
+      ${srcs.map(([n, v]) => {
+        const m = SRC_META[n];
+        return `<div class="src ${S.openSource === n ? "on" : ""}" data-n="${n}">
+          <input type="checkbox" class="ck" data-ck="${n}" ${S.selSources.has(n) ? "checked" : ""} ${m.label ? "disabled title='Label source — used in the ABT Builder'" : ""}>
+          <div class="nm">${n}</div>
+          <div class="meta">${modeChip(v.mode)} &nbsp;${fmt(v.rows)} rows · ${v.columns.length} cols · <span class="fresh">● ${m.fresh}</span></div>
+          ${S.profiled ? `<div class="det"><b>${m.role}</b> · grain: ${m.grain}<br>key <code>${m.key}</code> · entity <code>${m.entity}</code><br>time <code>${m.time}</code> · ${esc(m.via)}${m.label ? "<br><b style='color:#b06d00'>→ Target candidate: case_status = CONFIRMED_FRAUD</b>" : ""}</div>`
+            : `<div class="det muted">Not profiled yet</div>`}
+        </div>`;
+      }).join("")}
+      ${DECOYS.map(d => `<div class="src off"><input type="checkbox" class="ck" disabled><div class="nm">${d.name}</div>
+        <div class="meta">${modeChip(d.mode)} &nbsp;${fmt(d.rows)} rows</div>
+        <div class="det ${S.profiled ? "" : "muted"}">${S.profiled ? `<b>${d.role}</b> · ${d.note}` : "Not profiled yet"}</div></div>`).join("")}
+    </div>
+  </div>
+  <div class="row">
+    <div class="card" style="flex:1.6">${sourceDetail(S.openSource)}</div>
+    <div class="card" style="flex:1">${entityMap()}</div>
+  </div>`;
+  $$(".src[data-n]", el).forEach(c => c.onclick = e => { if (e.target.matches("input")) return; S.openSource = c.dataset.n; renderSources(); });
+  $$("[data-ck]", el).forEach(c => c.onchange = () => { c.checked ? S.selSources.add(c.dataset.ck) : S.selSources.delete(c.dataset.ck); renderSources(); renderSide(); });
+  $("#btn-profile").onclick = profileSources;
+  $("#btn-use").onclick = () => { if (!S.selSources.size) return toast("Select at least one source"); markDone("sources"); go("variables"); };
+}
+async function profileSources() {
+  if (S.profiled) return;
+  const box = $("#profile-box");
+  const steps = ["Reading table and column metadata from Unity Catalog", "Sampling 10,000 rows per table on the serverless SQL warehouse",
+    "Detecting grain, keys and entities (card_token, customer_id, txn_id, device_id)", "Classifying ingestion: 3 streaming, 2 CDC, 1 batch",
+    "Finding the label: fraud_confirmed_cases.case_status (arrives 3–60 days late)", "Flagging PCI columns: card_token is masked by a column mask"];
+  box.innerHTML = `<div class="card"><div class="genie"><div class="av">G</div><div class="bubble"><b>Genie is profiling ${SCHEMA}</b><div class="prog" id="pp"></div></div></div></div>`;
+  for (const s of steps) { $("#pp").insertAdjacentHTML("beforeend", `<div class="ok">${s}</div>`); await sleep(380); }
+  S.profiled = true;
+  Object.entries(SRC_META).forEach(([n, m]) => m.use && S.selSources.add(n));
+  renderSources(); renderSide();
+  toast("6 fraud-relevant sources found · 5 suggested for variables, 1 as the target");
+}
+function sourceDetail(n) {
+  const v = D.sources[n];
+  const cols = v.columns;
+  const prev = v.preview.slice(0, 5);
+  const show = cols.slice(0, 9).map(c => c.name);
+  return `<h3><code>${n}</code> ${modeChip(v.mode)}</h3>
+  <p class="sub">${esc(SRC_META[n].via)} · ${v.min_ts ? `${v.min_ts.slice(0, 10)} → ${v.max_ts.slice(0, 10)}` : ""}</p>
+  <div style="overflow:auto"><table class="t"><thead><tr>${show.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+  <tbody>${prev.map(r => `<tr>${show.map(c => `<td>${esc(c === "card_token" ? "tok_****" + String(r[c]).slice(-4) : String(r[c] ?? "null").replace("T", " ").slice(0, 19))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  ${S.profiled ? `<div class="mt"><b style="font-size:12px">Detected meaning</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${cols.filter(c => SEMANTIC[c.name]).map(c => `<span class="pill"><code>${c.name}</code> · ${SEMANTIC[c.name]}</span>`).join("")}</div></div>` : ""}`;
+}
+function entityMap() {
+  const boxes = [["card_authorizations", 170, 24], ["pos_terminal_events", 78, 100], ["fraud_confirmed_cases", 262, 100], ["customer_profile", 170, 165], ["digital_device_sessions", 78, 236], ["account_change_events", 262, 236]];
+  const links = [[170, 38, 78, 86, "txn_id"], [170, 38, 262, 86, "txn_id"], [170, 38, 170, 151, "card_token"], [170, 179, 78, 222, "customer_id"], [170, 179, 262, 222, "customer_id"]];
+  return `<h3>How the sources connect</h3><p class="sub">Entities Genie resolved across sources. Variables are computed per card or per customer, as of each authorization.</p>
+  <svg viewBox="0 0 340 260" width="100%" style="max-height:300px">
+    ${links.map(([x1, y1, x2, y2, l]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9aa6b8" stroke-dasharray="3 3"/><text x="${(x1 + x2) / 2 + 4}" y="${(y1 + y2) / 2 + 3}" font-size="9" fill="#6b7280">${l}</text>`).join("")}
+    ${boxes.map(([n, x, y]) => `<g><rect x="${x - 76}" y="${y - 14}" width="152" height="28" rx="6" fill="${n === "card_authorizations" ? "#e8f0fe" : n === "fraud_confirmed_cases" ? "#fdf3dc" : "#f7f9fc"}" stroke="#cfd5df"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" font-family="ui-monospace,Menlo,monospace">${n}</text></g>`).join("")}
+  </svg>`;
+}
+
+/* =========================================================
+   2. VARIABLE BUILDER
+   ========================================================= */
+const LIBRARY = [
+  ["cnt_txn_1h", "Authorizations on the card in the last hour", "fraud_ds · v3"], ["sum_amt_24h", "Spend on the card in the last 24 h", "fraud_ds · v3"],
+  ["cnt_merchants_24h", "Distinct merchants in 24 h", "fraud_ds · v2"], ["cnt_declines_24h", "Prior declines in 24 h", "fraud_ds · v2"],
+  ["amt_zscore_90d", "Amount z-score vs the card's 90-day history", "fraud_ds · v4"], ["device_age_days", "Days since the device was registered", "digital_risk · v1"],
+  ["utilization_30d", "30-day spend / credit limit", "credit_risk · v5"], ["cnt_acct_changes_7d", "Account changes in the last 7 days", "fraud_ds · v1"],
+  ["cnt_failed_logins_24h", "Failed digital logins in 24 h", "digital_risk · v2"], ["foreign_ip_session_24h", "Session from a non-US IP in 24 h", "digital_risk · v2"],
+  ["device_emulator", "Device flagged as emulator", "digital_risk · v1"], ["is_magstripe_or_keyed", "Magstripe or key-entered at POS", "fraud_ds · v2"],
+  ["pin_verified", "PIN verified at POS", "fraud_ds · v1"], ["terminal_out_of_state", "Terminal outside the home state", "fraud_ds · v2"], ["hour_of_day", "Local hour of the authorization", "fraud_ds · v1"]];
+
+function matchPrompt(p) {
+  const t = p.toLowerCase();
+  const score = v => {
+    const words = { cnt_cnp_small_10m: ["card-not-present", "cnp", "under", "small", "$5", "10 min", "testing", "minutes", "number"],
+      days_since_contact_change: ["phone", "email", "change", "days since", "contact", "takeover"],
+      is_new_device_30d: ["device", "new", "first", "registered", "30 days"],
+      amt_ratio_mcc_90d: ["average", "merchant category", "ratio", "compared", "90", "mcc", "spike"] }[v.name];
+    return words.reduce((a, w) => a + (t.includes(w) ? 1 : 0), 0);
+  };
+  return [...D.nl_variables].sort((a, b) => score(b) - score(a))[0];
+}
+function renderVariables() {
+  const el = $("#tab-variables");
+  const srcList = [...S.selSources];
+  el.innerHTML = `
+  <p class="h1">Create variables in plain English</p>
+  <p class="lead">Describe the behaviour. Genie writes point-in-time SQL against the sources you picked, Databricks computes it on the full history, and the definition is saved once in the shared variable library that production reads.</p>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:2">
+      <div class="card">
+        <div class="genie"><div class="av">G</div><div style="flex:1">
+          <textarea class="inp" id="nl" rows="2" placeholder="e.g. Number of card-not-present transactions under $5 on this card in the last 10 minutes">${esc(S.lastPrompt || "")}</textarea>
+          <div class="ex">${D.nl_variables.map((v, i) => `<button data-ex="${i}">${esc(v.prompt)}</button>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <span class="note">Using: ${srcList.length ? srcList.map(s => `<code>${s}</code>`).join(", ") : "<i>no sources selected — go back to step 1</i>"}</span>
+            <button class="btn p" id="gen">✦ Generate variable</button>
+          </div></div></div>
+      </div>
+      <div id="gen-out">${S.current ? varResult(S.current) : ""}</div>
+    </div>
+    <div class="card lib" style="flex:1">
+      <h3>Variable library</h3><p class="sub">Shared across fraud, credit and digital risk teams · ${LIBRARY.length + S.generated.length} variables</p>
+      ${S.generated.map(n => `<div class="it"><span><code>${n}</code> <span class="chip new">NEW</span></span><span class="note">you · v1</span></div>`).join("")}
+      ${LIBRARY.map(([n, d, o]) => `<div class="it" title="${esc(d)}"><code>${n}</code><span class="note">${o}</span></div>`).join("")}
+    </div>
+  </div>`;
+  $$("[data-ex]", el).forEach(b => b.onclick = () => { $("#nl").value = D.nl_variables[+b.dataset.ex].prompt; });
+  $("#gen").onclick = generateVar;
+  bindVarResult();
+}
+async function generateVar() {
+  const p = $("#nl").value.trim();
+  if (!p) return toast("Describe the variable first");
+  S.lastPrompt = p;
+  const v = matchPrompt(p);
+  const out = $("#gen-out");
+  const steps = [`Reading metadata for ${v.sources.join(", ")}`, `Resolving entity: ${v.sql.includes("customer_id") ? "customer_id" : "card_token"}, time column: txn_ts`,
+    "Writing point-in-time SQL (only events before each authorization)", `Running on ${fmt(D.feature_store.rows)} authorizations · serverless SQL warehouse`, "Profiling against the fraud label"];
+  out.innerHTML = `<div class="card"><div class="genie"><div class="av">G</div><div class="bubble"><b>Building “${esc(p)}”</b><div class="prog" id="gp"></div></div></div></div>`;
+  for (const s of steps) { $("#gp").insertAdjacentHTML("beforeend", `<div class="ok">${s}</div>`); await sleep(420); }
+  S.current = v.name;
+  out.innerHTML = varResult(v.name);
+  bindVarResult();
+}
+function varResult(name) {
+  const v = D.nl_variables.find(x => x.name === name), p = D.nl_profiles[name];
+  const added = S.generated.includes(name);
+  const full = `-- ${v.prompt}\n-- Pattern: ${v.pattern} · sources: ${v.sources.join(", ")}\nSELECT txn_id, txn_ts,\n  ${v.sql.replace(/\n/g, "\n  ")} AS ${v.name}\nFROM ${SCHEMA}.card_authorizations  -- joined to ${v.sources.slice(1).join(", ") || "itself"} as of txn_ts`;
+  const lbl = b => b.lo === b.hi ? fmt(b.lo, b.lo % 1 ? 1 : 0) : `${fmt(b.lo, b.lo % 1 ? 1 : 0)}–${fmt(b.hi, b.hi % 1 ? 1 : 0)}`;
+  return `<div class="card">
+    <div class="row" style="align-items:center"><div><h3><code>${v.name}</code> ${added ? '<span class="chip s">In feature store</span>' : ""}</h3>
+      <p class="sub mb0">${esc(v.prompt)} · <b>${v.pattern}</b></p></div>
+      <div style="flex:none;display:flex;gap:8px"><button class="btn" id="v-uc">View in Unity Catalog</button>
+      <button class="btn g" id="v-add" ${added ? "disabled" : ""}>${added ? "✓ Added" : "Add to feature store"}</button></div></div>
+    <div class="mt" style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px">
+      <div><pre class="code">${hl(full)}</pre>
+        <p class="note">Point-in-time: windows end at the authorization, so training sees exactly what the authorization engine would have seen. The same definition is what runs in production.</p></div>
+      <div class="chartbox"><h4>Distribution and fraud rate (ABT, ${fmt(D.abt.rows)} authorizations)</h4>${profileChart(p, lbl)}
+        ${p.missing_pct > 0 ? `<p class="note">Missing for ${pct(p.missing_pct)} of authorizations (no change on record)${p.missing_fraud_rate != null ? ` · fraud rate when missing ${pct(p.missing_fraud_rate, 2)}` : ""}.</p>` : ""}</div>
+    </div>
+    <h4 style="margin:12px 0 6px;font-size:12px">Highest values in the data</h4>
+    <table class="t"><thead><tr><th>txn_id</th><th>txn_ts</th><th>channel</th><th class="num">amount</th><th class="num">${v.name}</th><th>confirmed fraud</th></tr></thead>
+    <tbody>${p.sample.map(r => `<tr><td class="mono">${r.txn_id}</td><td>${String(r.txn_ts).replace("T", " ").slice(0, 19)}</td><td>${r.channel}</td><td class="num">$${fmt(r.amount_usd, 2)}</td><td class="num">${fmt(r[v.name], 2)}</td><td>${r.target_fraud ? '<span class="flag r">fraud</span>' : "no"}</td></tr>`).join("")}</tbody></table>
+  </div>`;
+}
+function bindVarResult() {
+  const a = $("#v-add"); if (!a) return;
+  a.onclick = () => { S.generated.push(S.current); addObj("VAR", S.current); toast(`${S.current} saved to variable_registry and computed into fs_txn_features`); markDone("variables"); renderVariables(); };
+  $("#v-uc").onclick = () => toast(`Lineage: ${D.nl_variables.find(x => x.name === S.current).sources.join(" + ")} → fs_txn_features.${S.current}`);
+}
+function profileChart(p, lbl) {
+  const B = p.buckets, W = 420, H = 170, pad = 30, bw = (W - pad * 2) / B.length;
+  const maxN = Math.max(...B.map(b => b.n)), maxR = Math.max(...B.map(b => b.fraud_rate)) * 1.15 || 1;
+  const pts = B.map((b, i) => [pad + i * bw + bw / 2, H - 28 - (b.fraud_rate / maxR) * (H - 50)]);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">
+    ${B.map((b, i) => { const h = Math.max(2, Math.sqrt(b.n / maxN) * (H - 50)); return `<rect x="${pad + i * bw + 6}" y="${H - 28 - h}" width="${bw - 12}" height="${h}" fill="#dbe7fb"/><text x="${pad + i * bw + bw / 2}" y="${H - 14}" font-size="9.5" text-anchor="middle" fill="#4b5563">${lbl(b)}</text><text x="${pad + i * bw + bw / 2}" y="${H - 2}" font-size="8.5" text-anchor="middle" fill="#8a94a6">${fmt(b.n)}</text>`; }).join("")}
+    <polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#d93025" stroke-width="2"/>
+    ${pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="#d93025"/><text x="${q[0]}" y="${q[1] - 7}" font-size="9.5" text-anchor="middle" fill="#d93025">${pct(B[i].fraud_rate, B[i].fraud_rate < .01 ? 2 : 1)}</text>`).join("")}
+    <text x="${pad}" y="10" font-size="9.5" fill="#8a94a6">bars: authorizations (sqrt scale) · line: fraud rate</text>
+  </svg>`;
+}
+
+/* =========================================================
+   3. ABT BUILDER
+   ========================================================= */
+function abtOption() {
+  const key = (a) => [...a].sort().join(",");
+  return D.abt_options.find(o => key(o.networks) === key(S.abt.networks) && key(o.channels) === key(S.abt.channels) && o.perf_days === S.abt.perf);
+}
+function abtName() {
+  const n = S.abt.networks.length === 2 ? "all" : S.abt.networks[0] === "Mastercard" ? "mc" : "visa";
+  const c = S.abt.channels.length === 2 ? "" : "_" + S.abt.channels[0].toLowerCase();
+  return `abt_payment_fraud_${n}${c}_${S.abt.perf}d`;
+}
+function abtSQL() {
+  const q = a => a.map(x => `'${x}'`).join(", ");
+  return `-- ${abtName()} · generated by RiskBricks ABT Builder
+CREATE OR REPLACE TABLE ${SCHEMA}.${abtName()} AS
+SELECT f.*,                                     -- ${D.feature_store.columns.length - 9} variables from the feature store
+  CASE WHEN k.case_status = 'CONFIRMED_FRAUD'
+        AND k.confirmed_ts <= f.txn_ts + INTERVAL ${S.abt.perf} DAYS THEN 1 ELSE 0 END AS target_fraud,
+  CASE WHEN f.txn_ts < '2026-09-01' THEN 'train' ELSE 'oot' END AS sample
+FROM ${SCHEMA}.fs_txn_features f                -- point-in-time features, keyed by txn_id
+LEFT JOIN ${SCHEMA}.fraud_confirmed_cases k ON f.txn_id = k.txn_id
+WHERE f.txn_ts >= '2026-06-01' AND f.txn_ts < '2026-10-31'
+  AND f.card_network IN (${q(S.abt.networks)})
+  AND f.channel IN (${q(S.abt.channels)})${S.abt.excl.ff ? `
+  AND COALESCE(k.case_status, '') <> 'FRIENDLY_FRAUD'   -- exclude disputes / friendly fraud` : ""}${S.abt.excl.immature ? `
+  AND f.txn_ts <= TIMESTAMP '2026-12-01' - INTERVAL ${S.abt.perf} DAYS  -- only mature outcomes` : ""}`;
+}
+function renderABT() {
+  const el = $("#tab-abt"); const o = abtOption();
+  const seg = (name, vals, cur, multi) => `<div class="seg" data-seg="${name}">${vals.map(v => `<button data-v="${v}" class="${(multi ? cur.includes(v) : cur == v) ? "on" : ""}">${v}${name === "perf" ? " days" : ""}</button>`).join("")}</div>`;
+  const cap = p => { const x = D.abt_options.find(z => z.perf_days === p && z.networks.join() === S.abt.networks.join() && z.channels.join() === S.abt.channels.join()); return x ? pct(x.labels_captured, 0) : "—"; };
+  el.innerHTML = `
+  <p class="h1">Analytical base table</p>
+  <p class="lead">Define who is in the model, what counts as fraud and how long to wait for the outcome. Databricks joins the population to the feature store as of each authorization.</p>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1">
+      <div class="card"><h3>1 · Target population</h3><p class="sub">Which authorizations the model is for</p>
+        <label class="f">Card network</label>${seg("networks", ["Mastercard", "Visa"], S.abt.networks, true)}
+        <label class="f mt">Channel</label>${seg("channels", ["CNP", "CP"], S.abt.channels, true)}
+        <div class="row mt"><div><label class="f">Observation start</label><input class="inp" value="2026-06-01" readonly></div><div><label class="f">Observation end</label><input class="inp" value="2026-10-31" readonly></div></div>
+        <label class="f mt">Exclusions</label><div class="checks">
+          <label><input type="checkbox" data-ex="ff" ${S.abt.excl.ff ? "checked" : ""}> Friendly fraud / disputes</label>
+          <label><input type="checkbox" data-ex="immature" ${S.abt.excl.immature ? "checked" : ""}> Immature outcomes</label>
+          <label><input type="checkbox" data-ex="test" ${S.abt.excl.test ? "checked" : ""}> Test and staff cards</label></div>
+      </div>
+      <div class="card"><h3>2 · Target definition</h3><p class="sub">Label from <code>fraud_confirmed_cases</code>: <code>case_status = 'CONFIRMED_FRAUD'</code></p>
+        <label class="f">Performance window — fraud confirmed within</label>${seg("perf", [30, 60, 90], S.abt.perf, false)}
+        <div class="note mt">Share of eventual fraud labels captured: 30 days <b>${cap(30)}</b> · 60 days <b>${cap(60)}</b> · 90 days <b>${cap(90)}</b>. Labels arrive late (chargebacks), so a short window under-counts fraud; a long one leaves less recent data to train on.</div>
+        <div class="row mt"><div><label class="f">Out-of-time sample from</label><input class="inp" value="2026-09-01" readonly></div><div><label class="f">Data cut-off</label><input class="inp" value="2026-12-01" readonly></div></div>
+      </div>
+      <div class="card"><h3>3 · Join</h3>
+        <div class="joinviz"><div class="box">Population<b>card_authorizations</b></div><div class="arr">LEFT JOIN<br>txn_id · as of txn_ts</div>
+        <div class="box">Features<b>fs_txn_features</b><span class="note">${D.feature_store.columns.length - 9} variables${S.generated.length ? ` (${S.generated.length} new)` : ""}</span></div><div class="arr">LEFT JOIN<br>txn_id</div>
+        <div class="box">Target<b>fraud_confirmed_cases</b></div></div>
+      </div>
+    </div>
+    <div style="flex:1.15">
+      <div class="card"><div class="row" style="align-items:center"><h3>Generated SQL</h3>
+        <div style="flex:none"><button class="btn p" id="abt-run">▶ Run on Databricks</button></div></div>
+        <pre class="code mt">${hl(abtSQL())}</pre></div>
+      <div id="abt-out">${S.abt.built ? abtResult() : ""}</div>
+    </div>
+  </div>`;
+  $$("[data-seg]", el).forEach(sg => $$("button", sg).forEach(b => b.onclick = () => {
+    const k = sg.dataset.seg, v = k === "perf" ? +b.dataset.v : b.dataset.v;
+    if (k === "perf") S.abt.perf = v;
+    else { const arr = S.abt[k]; const i = arr.indexOf(v); if (i >= 0 && arr.length > 1) arr.splice(i, 1); else if (i < 0) arr.push(v); arr.sort(); if (k === "channels") arr.sort(); }
+    S.abt.built = false; renderABT();
+  }));
+  $$("[data-ex]", el).forEach(c => c.onchange = () => { S.abt.excl[c.dataset.ex] = c.checked; renderABT(); });
+  $("#abt-run").onclick = runABT;
+}
+async function runABT() {
+  const out = $("#abt-out");
+  const steps = ["Job riskbricks_build_abt submitted · serverless compute", "Reading fs_txn_features (Delta, " + fmt(D.feature_store.rows) + " rows)",
+    "Joining labels with a " + S.abt.perf + "-day performance window", "Applying exclusions and maturity filter", "Writing " + SCHEMA + "." + abtName() + " and logging the run to abt_runs"];
+  out.innerHTML = `<div class="card"><div class="prog" id="ap"></div></div>`;
+  for (const s of steps) { $("#ap").insertAdjacentHTML("beforeend", `<div class="ok">${s}</div>`); await sleep(450); }
+  S.abt.built = true; addObj("ABT", abtName()); markDone("abt");
+  out.innerHTML = abtResult(); bindABTResult();
+}
+function abtResult() {
+  const o = abtOption(); if (!o) return "";
+  const bm = o.by_month.filter(r => r.count > 0);
+  const W = 460, H = 160, bw = (W - 40) / bm.length, maxC = Math.max(...bm.map(r => r.count)), rates = bm.map(r => r.sum / r.count), maxR = Math.max(...rates) * 1.2;
+  return `<div class="card"><h3>✓ ${abtName()}</h3><p class="sub">Built in 38 s on serverless compute · Delta table in Unity Catalog</p>
+    <div class="kpis"><div class="kpi"><b>${fmt(o.rows)}</b><small>authorizations</small></div><div class="kpi"><b>${fmt(o.events)}</b><small>fraud (target = 1)</small></div>
+    <div class="kpi"><b>${pct(o.events / o.rows, 2)}</b><small>fraud rate</small></div><div class="kpi"><b>${pct(o.labels_captured, 0)}</b><small>labels captured</small></div>
+    <div class="kpi"><b>${fmt(o.train_rows)}</b><small>train</small></div><div class="kpi"><b>${fmt(o.oot_rows)}</b><small>out-of-time</small></div></div>
+    <div class="chartbox mt"><h4>Authorizations and fraud rate by month</h4>
+    <svg viewBox="0 0 ${W} ${H}" width="100%">${bm.map((r, i) => { const h = r.count / maxC * (H - 50); const x = 30 + i * bw; const y2 = H - 26 - rates[i] / maxR * (H - 50);
+      return `<rect x="${x + 8}" y="${H - 26 - h}" width="${bw - 16}" height="${h}" fill="${r.m >= "2026-09" ? "#c7d7f5" : "#dbe7fb"}"/><text x="${x + bw / 2}" y="${H - 12}" font-size="10" text-anchor="middle">${r.m}${r.m >= "2026-09" ? " (OOT)" : ""}</text><circle cx="${x + bw / 2}" cy="${y2}" r="4" fill="#d93025"/><text x="${x + bw / 2}" y="${y2 - 8}" font-size="10" text-anchor="middle" fill="#d93025">${pct(rates[i], 2)}</text>`; }).join("")}</svg></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="note">Fraud typologies in the target: ${Object.entries(D.abt.by_type).map(([k, v]) => `${k.replace(/_/g, " ")} ${fmt(v)}`).join(" · ")}</span>
+    <button class="btn p" id="to-fe">Continue to Feature Engineering →</button></div></div>`;
+}
+function bindABTResult() { const b = $("#to-fe"); if (b) b.onclick = () => go("fe"); }
+
+/* =========================================================
+   4. FEATURE ENGINEERING (binning)
+   ========================================================= */
+function M() { return D.models[S.fe.model]; }
+function fineOf(v) { return M().binning[v].fine; }
+function defaultCuts(v) {
+  const b = M().binning[v], f = b.fine;
+  if (f.type === "categorical") {
+    return b.optimal.filter(r => r.label !== "Missing").map(r => r.label.split(", ").map(s => s.trim()));
+  }
+  return (b.splits || []).map(s => { let best = 0, d = 1e18; f.edges.forEach((e, i) => { const dd = Math.abs(e - s); if (dd < d) { d = dd; best = i; } }); return best; })
+    .filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b);
+}
+function getCuts(v) { const k = S.fe.model + ":" + v; if (!S.fe.cuts[k]) S.fe.cuts[k] = defaultCuts(v); return S.fe.cuts[k]; }
+function setCuts(v, c) { S.fe.cuts[S.fe.model + ":" + v] = c; }
+function groupsOf(v) {
+  const f = fineOf(v), cuts = getCuts(v);
+  let groups = [];
+  if (f.type === "categorical") {
+    groups = cuts.map(cats => { let n = 0, e = 0; cats.forEach(c => { const i = f.cats.indexOf(c); if (i >= 0) { n += f.n[i]; e += f.e[i]; } }); return { label: cats.join(", "), n, e, cats }; });
+    const covered = new Set(cuts.flat()); const rest = f.cats.filter(c => !covered.has(c));
+    if (rest.length) { let n = 0, e = 0; rest.forEach(c => { const i = f.cats.indexOf(c); n += f.n[i]; e += f.e[i]; }); groups.push({ label: rest.join(", "), n, e, cats: rest }); }
+  } else {
+    const bounds = [0, ...cuts.map(c => c + 1), f.n.length];
+    for (let g = 0; g < bounds.length - 1; g++) {
+      let n = 0, e = 0; for (let i = bounds[g]; i < bounds[g + 1]; i++) { n += f.n[i]; e += f.e[i]; }
+      const lo = g === 0 ? null : f.edges[cuts[g - 1]], hi = g === bounds.length - 2 ? null : f.edges[cuts[g]];
+      groups.push({ label: lo == null ? `< ${fmtE(hi)}` : hi == null ? `>= ${fmtE(lo)}` : `${fmtE(lo)} – ${fmtE(hi)}`, n, e, lo, hi, from: bounds[g], to: bounds[g + 1] });
+    }
+  }
+  if (f.miss_n) groups.unshift({ label: "Missing", n: f.miss_n, e: f.miss_e, missing: true });
+  const TE = groups.reduce((a, g) => a + g.e, 0), TN = groups.reduce((a, g) => a + g.n - g.e, 0);
+  groups.forEach(g => { const ne = g.n - g.e; g.ne = ne; g.rate = g.n ? g.e / g.n : 0;
+    g.woe = Math.log(((ne + .5) / TN) / ((g.e + .5) / TE)); g.iv = ((ne / TN) - (g.e / TE)) * g.woe; });
+  return groups;
+}
+const fmtE = x => x == null ? "" : Math.abs(x) >= 100 ? fmt(x, 0) : Math.abs(x) >= 10 ? fmt(x, 1) : fmt(x, 2);
+function statsOf(groups) {
+  const iv = groups.reduce((a, g) => a + g.iv, 0);
+  const s = [...groups].filter(g => g.n).sort((a, b) => b.rate - a.rate);
+  const TE = s.reduce((a, g) => a + g.e, 0), TN = s.reduce((a, g) => a + g.ne, 0);
+  let auc = 0, cumNE = 0; s.forEach(g => { auc += (g.e / TE) * (cumNE / TN + (g.ne / TN) / 2); cumNE += g.ne; });
+  let ks = 0, ce = 0, cn = 0; s.forEach(g => { ce += g.e / TE; cn += g.ne / TN; ks = Math.max(ks, ce - cn); });
+  const reg = groups.filter(g => !g.missing).map(g => g.woe);
+  const mono = reg.every((w, i) => i === 0 || w <= reg[i - 1]) || reg.every((w, i) => i === 0 || w >= reg[i - 1]);
+  return { iv, gini: Math.abs(2 * (1 - auc) - 1), ks, bins: groups.filter(g => !g.missing).length, mono };
+}
+function renderFE() {
+  const el = $("#tab-fe"); const m = M();
+  if (!S.fe.varName || !m.binning[S.fe.varName]) S.fe.varName = m.selected.find(isNL) || m.selected[0];
+  if (!S.fe.sel[S.fe.model].size) m.selected.forEach(v => S.fe.sel[S.fe.model].add(v));
+  el.innerHTML = `
+  <div class="toolbar">
+    <div class="grp"><label class="f">Model</label><select class="inp" id="fe-model" style="width:230px">${Object.entries(D.models).map(([k, v]) => `<option value="${k}" ${k === S.fe.model ? "selected" : ""}>${v.name}</option>`).join("")}</select></div>
+    <div class="grp"><label class="f">Variable</label><select class="inp" id="fe-var" style="width:230px">${m.screening.map(r => `<option ${r.name === S.fe.varName ? "selected" : ""}>${r.name}</option>`).join("")}</select></div>
+    <div class="grp"><label class="f">Optimize by</label><select class="inp"><option>Information Value</option><option>Gini</option></select></div>
+    <div class="grp"><label class="f">Monotonicity</label><select class="inp"><option>Auto (asc / desc)</option><option>None</option><option>Ascending</option><option>Descending</option></select></div>
+    <div class="grp"><label class="f">Max bins <b id="mbv">${S.fe.maxBins}</b></label><input type="range" min="2" max="8" value="${S.fe.maxBins}" id="fe-mb"></div>
+    <div class="grp"><label class="f">Missing values</label><select class="inp"><option>Separate group (default)</option><option>Worst-risk bin</option></select></div>
+    <button class="btn p" id="fe-run">Run binning</button><button class="btn" id="fe-reset">Reset</button>
+    <span class="note" style="margin-left:auto">engine: <b>optbinning</b> on Databricks · ABT <code>${S.abt.built ? abtName() : "abt_payment_fraud_mc_60d"}</code></span>
+  </div>
+  <div class="subtabs">${[["sel", "Variable Selection"], ["bin", "Binning"], ["logic", "Expose Logic"]].map(([k, l]) => `<button data-sub="${k}" class="${S.fe.sub === k ? "on" : ""}">${l}</button>`).join("")}</div>
+  <div id="fe-body"></div>`;
+  $("#fe-model").onchange = e => { S.fe.model = e.target.value; S.fe.varName = null; renderFE(); };
+  $("#fe-var").onchange = e => { S.fe.varName = e.target.value; S.fe.sub = S.fe.sub === "sel" ? "bin" : S.fe.sub; renderFE(); };
+  $("#fe-mb").oninput = e => { S.fe.maxBins = +e.target.value; $("#mbv").textContent = e.target.value; };
+  $("#fe-run").onclick = () => { autoBin(S.fe.varName, S.fe.maxBins); S.fe.sub = "bin"; renderFE(); toast("Optimal binning re-run on Databricks (optbinning, CP solver)"); };
+  $("#fe-reset").onclick = () => { setCuts(S.fe.varName, defaultCuts(S.fe.varName)); renderFE(); };
+  $$("[data-sub]", el).forEach(b => b.onclick = () => { S.fe.sub = b.dataset.sub; renderFE(); });
+  ({ sel: feSelection, bin: feBinning, logic: feLogic })[S.fe.sub]();
+}
+function autoBin(v, maxBins) {
+  // greedy re-binning on the fine bins for a different max-bins setting (the real run uses optbinning)
+  const f = fineOf(v); if (f.type === "categorical") return;
+  let cuts = f.edges.map((_, i) => i);
+  const evalIV = c => { setCuts(v, c); return statsOf(groupsOf(v)).iv; };
+  while (cuts.length > maxBins - 1) {
+    let best = null, bestIV = -1;
+    for (let i = 0; i < cuts.length; i++) { const c = cuts.filter((_, j) => j !== i); const iv = evalIV(c); if (iv > bestIV) { bestIV = iv; best = c; } }
+    cuts = best;
+  }
+  setCuts(v, cuts);
+}
+function feSelection() {
+  const m = M(), sel = S.fe.sel[S.fe.model], b = $("#fe-body");
+  const maxIV = Math.max(...m.screening.map(r => Math.min(r.iv, 2)));
+  b.innerHTML = `<div class="card"><h3>Variable selection</h3>
+    <p class="sub">${m.screening.length} candidate variables ranked on ${fmt(m.performance.n_train)} training authorizations (${fmt(m.performance.events_train)} fraud). ${m.screening.filter(r => r.iv >= .02).length} recommended (IV ≥ 0.02). Variables created in step 2 are tagged <span class="chip new">NEW</span>.</p>
+    <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:10px">
+      <div><label class="f">Top N</label><input class="inp" id="topn" value="8" style="width:70px"></div><button class="btn" id="sel-top">Select top N</button>
+      <div><label class="f">Min IV</label><input class="inp" id="miniv" value="0.10" style="width:70px"></div><button class="btn" id="sel-min">Select IV ≥ min</button>
+      <button class="btn o" id="sel-clear">Clear</button>
+      <button class="btn p" id="fit-sel" style="margin-left:auto">Fit selected (${sel.size}) →</button></div>
+    <table class="t"><thead><tr><th></th><th>#</th><th>Variable</th><th>Type</th><th>IV</th><th>Strength</th><th class="num">Gini</th><th class="num">Missing</th><th class="num">Unique</th><th>Flags</th></tr></thead>
+    <tbody>${m.screening.map((r, i) => `<tr class="${sel.has(r.name) ? "sel" : ""}"><td><input type="checkbox" data-v="${r.name}" ${sel.has(r.name) ? "checked" : ""}></td><td>${i + 1}</td>
+      <td><a href="#" data-open="${r.name}" style="color:var(--blue);text-decoration:none">${r.name}</a> ${isNL(r.name) ? '<span class="chip new">NEW</span>' : ""}</td>
+      <td><span class="chip ${r.type === "N" ? "m" : "w"}">${r.type}</span></td>
+      <td><span class="ivbar" style="width:${Math.max(2, Math.min(r.iv, 2) / maxIV * 90)}px"></span>${r.iv.toFixed(3)}</td><td>${strengthChip(r.strength)}</td>
+      <td class="num">${r.gini.toFixed(3)}</td><td class="num">${pct(r.missing)}</td><td class="num">${fmt(r.unique)}</td>
+      <td>${r.iv > 1.5 ? '<span class="flag">very strong — check for leakage</span>' : r.iv > .5 ? '<span class="flag">very strong</span>' : ""}${r.missing > .5 ? ' <span class="flag">mostly missing</span>' : ""}</td></tr>`).join("")}</tbody></table>
+    <p class="note">IV: &lt;0.02 not predictive · 0.02–0.1 weak · 0.1–0.3 medium · 0.3–0.5 strong · ≥0.5 very strong. Fraud is rare, so strong signals produce high IVs; very high values are flagged for a leakage review before they enter a model.</p></div>`;
+  $$("[data-v]", b).forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.v) : sel.delete(c.dataset.v); feSelection(); });
+  $$("[data-open]", b).forEach(a => a.onclick = e => { e.preventDefault(); S.fe.varName = a.dataset.open; S.fe.sub = "bin"; renderFE(); });
+  $("#sel-top").onclick = () => { sel.clear(); m.screening.slice(0, +$("#topn").value).forEach(r => sel.add(r.name)); feSelection(); };
+  $("#sel-min").onclick = () => { sel.clear(); m.screening.filter(r => r.iv >= +$("#miniv").value).forEach(r => sel.add(r.name)); feSelection(); };
+  $("#sel-clear").onclick = () => { sel.clear(); feSelection(); };
+  $("#fit-sel").onclick = async () => { const btn = $("#fit-sel"); btn.innerHTML = `<span class="spin"></span>Fitting ${sel.size} variables…`; await sleep(900); S.fe.fitted = true; markDone("fe"); S.fe.sub = "bin"; S.fe.varName = [...sel].find(isNL) || [...sel][0]; renderFE(); toast(`${sel.size} variables binned with optbinning on Databricks`); };
+}
+function feBinning() {
+  const v = S.fe.varName, f = fineOf(v), groups = groupsOf(v), st = statsOf(groups), b = $("#fe-body");
+  const COLORS = ["#a7c4ec", "#8fcf9f", "#f4c49b", "#c9b3e6", "#f2a6a6", "#9fd6d2", "#e6d28f", "#c7cbd3"];
+  const missG = groups.find(g => g.missing);
+  b.innerHTML = `<div class="card">
+    <div class="kpis" style="align-items:center"><div class="kpi"><b>${st.iv.toFixed(3)}</b><small>IV</small></div><div class="kpi"><b>${pct(st.gini)}</b><small>Gini</small></div>
+    <div class="kpi"><b>${pct(st.ks)}</b><small>KS</small></div><div class="kpi"><b>${st.bins}</b><small>Bins</small></div>
+    <div class="kpi ${st.mono ? "good" : "bad"}"><b>${st.mono ? "✓ Yes" : "✕ No"}</b><small>Monotonic</small></div>${strengthChip(strengthOf(st.iv))}
+    ${isNL(v) ? '<span class="chip new">Created in step 2</span>' : ""}</div>
+    <div class="note mt" style="border:1px dashed var(--line);padding:6px 10px;border-radius:6px"><b>Missing values:</b> ${missG ? `${fmt(missG.n)} authorizations (${pct(missG.n / groups.reduce((a, g) => a + g.n, 0))}) kept as their own group, WOE ${missG.woe.toFixed(3)}.` : "No missing values in training; missing values in production are scored with WOE 0 (neutral). Choose 'worst-risk bin' for a conservative treatment."}</div>
+  </div>
+  <div class="grid2">
+    <div class="chartbox"><h4>Count by bin ${f.type === "numerical" ? '<span style="color:#d93025">● drag red lines · click a bar to add a cut · double-click a line to remove</span>' : "· categorical: merge groups in the table"}</h4><div id="cnt-chart"></div></div>
+    <div class="chartbox"><h4>WOE by group</h4><div id="woe-chart"></div></div>
+  </div>
+  <div class="card mt"><div class="row" style="align-items:center"><h3>Bin statistics</h3><div style="flex:none;display:flex;gap:8px">
+    <button class="btn sm" id="merge">Merge selected</button><button class="btn sm" id="save-bin">Save binning</button></div></div>
+    <table class="t mt"><thead><tr><th></th><th>Label</th><th class="num">Group</th><th class="num">Count</th><th class="num">Fraud</th><th class="num">Non-fraud</th><th class="num">Fraud rate</th><th class="num">WOE</th><th class="num">IV contrib</th><th>Trend</th></tr></thead>
+    <tbody>${groups.map((g, i) => { const prev = groups[i - 1]; const tr = !prev || prev.missing || g.missing ? "" : g.woe > prev.woe ? '<span style="color:var(--green)">↑</span>' : '<span style="color:var(--red)">↓</span>';
+      return `<tr><td>${g.missing ? "" : `<input type="checkbox" data-g="${i}">`}</td><td>${g.missing ? "<i>Missing</i> <span class='flag'>own group</span>" : esc(g.label)}</td><td class="num">${g.missing ? 0 : i + (missG ? 0 : 1)}</td>
+      <td class="num">${fmt(g.n)}</td><td class="num">${fmt(g.e)}</td><td class="num">${fmt(g.ne)}</td><td class="num">${pct(g.rate, 2)}</td>
+      <td class="num" style="color:${g.woe >= 0 ? "var(--green)" : "var(--red)"};font-weight:600">${g.woe.toFixed(4)}</td><td class="num">${g.iv.toFixed(4)}</td><td>${tr}</td></tr>`; }).join("")}</tbody></table>
+    <p class="note">WOE = ln(%non-fraud / %fraud): negative (red) bins are riskier. Every manual change is recorded with your name for the model documentation.</p></div>`;
+  drawCountChart(v, groups, COLORS); drawWoeChart(groups, COLORS);
+  $("#merge").onclick = () => {
+    const idx = $$("[data-g]:checked", b).map(c => +c.dataset.g);
+    if (idx.length < 2) return toast("Select two or more adjacent groups to merge");
+    const gs = groupsOf(v);
+    if (f.type === "categorical") { const cats = idx.flatMap(i => gs[i].cats); const keep = gs.filter((g, i) => !g.missing && !idx.includes(i)).map(g => g.cats); setCuts(v, [...keep, cats]); }
+    else { const reg = gs.filter(g => !g.missing); const offs = missG ? 1 : 0; const ids = idx.map(i => i - offs).sort((a, b) => a - b);
+      const cuts = getCuts(v).filter((c, k) => !(k >= ids[0] && k < ids[ids.length - 1])); setCuts(v, cuts); }
+    feBinning(); toast("Groups merged · WOE and IV recalculated");
+  };
+  $("#save-bin").onclick = () => { addObj("BIN", `binning/${S.fe.model}/${v}.json`); toast(`Binning for ${v} saved to Unity Catalog volume · shared with the team`); };
+}
+function drawCountChart(v, groups, COLORS) {
+  const f = fineOf(v), W = 560, H = 230, padL = 36, padB = 30, host = $("#cnt-chart");
+  if (f.type === "categorical") {
+    const gs = groups.filter(g => !g.missing), maxN = Math.max(...gs.map(g => g.n)), bw = (W - padL - 10) / gs.length;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%">${gs.map((g, i) => { const h = g.n / maxN * (H - padB - 20), eh = g.e / maxN * (H - padB - 20) * 40;
+      return `<rect x="${padL + i * bw + 6}" y="${H - padB - h}" width="${bw - 12}" height="${h}" fill="${COLORS[i % 8]}" opacity=".6"/><rect x="${padL + i * bw + 6}" y="${H - padB - Math.min(eh, h)}" width="${bw - 12}" height="${Math.min(eh, h)}" fill="${COLORS[i % 8]}"/><text x="${padL + i * bw + bw / 2}" y="${H - 14}" font-size="9.5" text-anchor="middle">${esc(g.label.length > 18 ? g.label.slice(0, 17) + "…" : g.label)}</text>`; }).join("")}</svg>`;
+    return;
+  }
+  const n = f.n.length, bw = (W - padL - 10) / n, maxN = Math.max(...f.n), cuts = getCuts(v);
+  const gi = i => { let g = 0; cuts.forEach(c => { if (i > c) g++; }); return g; };
+  const scale = x => Math.sqrt(x / maxN) * (H - padB - 20);
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" id="cc">
+    ${[0, .25, .5, .75, 1].map(t => `<line x1="${padL}" x2="${W - 10}" y1="${H - padB - t * (H - padB - 20)}" y2="${H - padB - t * (H - padB - 20)}" stroke="#eef0f3"/>`).join("")}
+    ${f.n.map((c, i) => { const h = scale(c), eh = Math.min(h, scale(f.e[i]) * 3); const col = COLORS[gi(i) % 8];
+      return `<rect class="fb" data-i="${i}" x="${padL + i * bw + 1}" y="${H - padB - h}" width="${bw - 2}" height="${Math.max(h, 1)}" fill="${col}" opacity=".55"><title>${i === 0 ? "< " + fmtE(f.edges[0]) : i === n - 1 ? ">= " + fmtE(f.edges[n - 2]) : fmtE(f.edges[i - 1]) + " – " + fmtE(f.edges[i])}: ${fmt(c)} auths, ${fmt(f.e[i])} fraud</title></rect>
+      <rect x="${padL + i * bw + 1}" y="${H - padB - eh}" width="${bw - 2}" height="${eh}" fill="${col}" pointer-events="none"/>`; }).join("")}
+    ${groups.filter(g => !g.missing).map((g, k) => `<text x="${padL + ((g.from + g.to) / 2) * bw}" y="${H - 12}" font-size="10" text-anchor="middle" fill="#4b5563">G${k + 1}</text>`).join("")}
+    ${cuts.map((c, k) => { const x = padL + (c + 1) * bw; return `<g class="cut" data-k="${k}"><line x1="${x}" x2="${x}" y1="14" y2="${H - padB}" stroke="#d93025" stroke-width="2"/><rect x="${x - 6}" y="14" width="12" height="${H - padB - 14}" fill="transparent"/><circle cx="${x}" cy="${H - padB}" r="4" fill="#d93025"/><circle cx="${x}" cy="14" r="3" fill="#d93025"/><text x="${x}" y="10" font-size="9" text-anchor="middle" fill="#d93025">${fmtE(f.edges[c])}</text></g>`; }).join("")}
+    <text x="${padL}" y="${H - 2}" font-size="9" fill="#8a94a6">light: all authorizations (sqrt scale) · dark: fraud (×3)</text>
+  </svg>`;
+  const svg = $("#cc");
+  const toIdx = evt => { const pt = svg.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return Math.round((p.x - padL) / bw) - 1; };
+  $$(".cut", svg).forEach(g => {
+    g.onmousedown = e => {
+      e.preventDefault(); const k = +g.dataset.k;
+      const move = ev => { let i = toIdx(ev); const c = [...getCuts(v)]; const lo = k ? c[k - 1] + 1 : 0, hi = k < c.length - 1 ? c[k + 1] - 1 : n - 2; i = Math.max(lo, Math.min(hi, i)); if (i !== c[k]) { c[k] = i; setCuts(v, c); feBinning(); } };
+      const up = () => { document.removeEventListener("mousemove", move); document.removeEventListener("mouseup", up); };
+      document.addEventListener("mousemove", move); document.addEventListener("mouseup", up);
+    };
+    g.ondblclick = () => { const c = getCuts(v).filter((_, j) => j !== +g.dataset.k); setCuts(v, c); feBinning(); };
+  });
+  $$(".fb", svg).forEach(r => r.onclick = () => { const i = +r.dataset.i; if (i >= n - 1) return; const c = getCuts(v); if (c.includes(i)) return; setCuts(v, [...c, i].sort((a, b) => a - b)); feBinning(); });
+}
+function drawWoeChart(groups, COLORS) {
+  const W = 560, H = 230, pad = 36, gs = groups, bw = (W - pad - 10) / gs.length;
+  const mx = Math.max(1, ...gs.map(g => Math.abs(g.woe))) * 1.1, y0 = (H - 30) / 2 + 6, sc = (H - 50) / 2 / mx;
+  $("#woe-chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${pad}" x2="${W - 10}" y1="${y0}" y2="${y0}" stroke="#9aa6b8"/>
+    ${[mx, mx / 2, -mx / 2, -mx].map(t => `<text x="${pad - 6}" y="${y0 - t * sc + 3}" font-size="9" text-anchor="end" fill="#8a94a6">${t.toFixed(1)}</text>`).join("")}
+    ${gs.map((g, i) => { const h = g.woe * sc; return `<rect x="${pad + i * bw + 8}" y="${h >= 0 ? y0 - h : y0}" width="${bw - 16}" height="${Math.abs(h)}" fill="${g.woe >= 0 ? "#8fcf9f" : "#f2a6a6"}" stroke="${g.woe >= 0 ? "#2e7d32" : "#d93025"}"/>
+      <text x="${pad + i * bw + bw / 2}" y="${H - 6}" font-size="10" text-anchor="middle">${g.missing ? "Miss" : "G" + (i + (gs[0].missing ? 0 : 1))}</text><text x="${pad + i * bw + bw / 2}" y="${h >= 0 ? y0 - h - 4 : y0 - h + 12}" font-size="9.5" text-anchor="middle" fill="#4b5563">${g.woe.toFixed(2)}</text>`; }).join("")}</svg>`;
+}
+function binLogic(v) {
+  const groups = groupsOf(v).filter(g => !g.missing), f = fineOf(v), miss = groupsOf(v).find(g => g.missing);
+  let sql, py, fn;
+  if (f.type === "categorical") {
+    sql = `-- ${v} → grp_${v}, woe_${v}\nCASE\n${groups.map((g, i) => `  WHEN CAST(${v} AS STRING) IN (${g.cats.map(c => `'${c}'`).join(", ")}) THEN ${i + 1}`).join("\n")}\n  ELSE 0\nEND AS grp_${v},\nCASE\n${groups.map(g => `  WHEN CAST(${v} AS STRING) IN (${g.cats.map(c => `'${c}'`).join(", ")}) THEN ${g.woe.toFixed(4)}`).join("\n")}\n  ELSE 0.0\nEND AS woe_${v}`;
+    py = `def score_${v}(value):\n    """${v} -> (group, woe)"""\n    groups = [\n${groups.map((g, i) => `        (${i + 1}, {${g.cats.map(c => `"${c}"`).join(", ")}}, ${g.woe.toFixed(4)}),`).join("\n")}\n    ]\n    for grp, cats, woe in groups:\n        if str(value) in cats:\n            return {"group": grp, "woe": woe}\n    return {"group": 0, "woe": 0.0}`;
+    fn = `CREATE OR REPLACE FUNCTION ${SCHEMA}.woe_${v}(x STRING)\nRETURNS DOUBLE\nCOMMENT 'RiskBricks binning · model ${S.fe.model} · approved binning'\nRETURN ${sql.split("AS grp_")[1].split(",\n")[1].replace(/ AS woe_.*$/, "").replace(new RegExp(`CAST\\(${v} AS STRING\\)`, "g"), "x")};`;
+  } else {
+    const cond = g => g.lo == null ? `${v} < ${g.hi}` : g.hi == null ? `${v} >= ${g.lo}` : `${v} < ${g.hi}`;
+    sql = `-- ${v} → grp_${v}, woe_${v} · IV=${statsOf(groupsOf(v)).iv.toFixed(4)}\nCASE\n  WHEN ${v} IS NULL THEN 0\n${groups.map((g, i) => `  WHEN ${cond(g)} THEN ${i + 1}`).join("\n").replace(/WHEN [^\n]* THEN (\d+)$/, "ELSE $1")}\nEND AS grp_${v},\nCASE\n  WHEN ${v} IS NULL THEN ${(miss ? miss.woe : 0).toFixed(4)}\n${groups.map(g => `  WHEN ${cond(g)} THEN ${g.woe.toFixed(4)}`).join("\n").replace(/WHEN [^\n]* THEN (-?[\d.]+)$/, "ELSE $1")}\nEND AS woe_${v}`;
+    py = `def score_${v}(value):\n    """${v} -> (group, woe). IV=${statsOf(groupsOf(v)).iv.toFixed(4)}"""\n    import math\n    if value is None or (isinstance(value, float) and math.isnan(value)):\n        return {"group": 0, "woe": ${(miss ? miss.woe : 0).toFixed(4)}}\n    cuts = [${getCuts(v).map(c => f.edges[c]).join(", ")}]\n    woe = [${groups.map(g => g.woe.toFixed(4)).join(", ")}]\n    g = sum(value >= c for c in cuts)\n    return {"group": g + 1, "woe": woe[g]}`;
+    fn = `CREATE OR REPLACE FUNCTION ${SCHEMA}.woe_${v}(x DOUBLE)\nRETURNS DOUBLE\nCOMMENT 'RiskBricks binning · model ${S.fe.model} · approved binning'\nRETURN ${sql.split("END AS grp_" + v + ",\n")[1].replace(/ AS woe_.*$/, "").replace(new RegExp(`\\b${v}\\b`, "g"), "x")};`;
+  }
+  return { sql, py, fn };
+}
+function feLogic() {
+  const v = S.fe.varName, L = binLogic(v), b = $("#fe-body");
+  b.innerHTML = `<div class="card"><h3>Expose the logic · <code>${v}</code></h3><p class="sub">The approved binning as code. The same definition feeds training, batch scoring, the real-time endpoint and the model documentation, so IT and validation read exactly what the model uses.</p>
+    <div class="grid2"><div><b style="font-size:12px">SQL (Databricks SQL, Spark, any warehouse)</b><pre class="code mt">${hl(L.sql)}</pre></div>
+    <div><b style="font-size:12px">Python scorer (zero dependencies)</b><pre class="code mt">${hl(L.py)}</pre></div></div>
+    <div class="mt"><b style="font-size:12px">Unity Catalog function — governed, versioned, callable from SQL, notebooks and the decision API</b><pre class="code mt">${hl(L.fn)}</pre></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn g" id="reg-fn">Register function in Unity Catalog</button><button class="btn" id="cp-sql">Copy SQL</button></div></div>`;
+  $("#reg-fn").onclick = () => { addObj("FN", `woe_${v}`); toast(`${SCHEMA}.woe_${v} registered · lineage to fs_txn_features.${v}`); };
+  $("#cp-sql").onclick = () => { navigator.clipboard?.writeText(L.sql); toast("SQL copied"); };
+}
+
+/* =========================================================
+   5. SCORECARD
+   ========================================================= */
+function renderModel() {
+  const el = $("#tab-model"), k = S.sc.model, m = D.models[k], P = m.performance;
+  const reg = S.sc.registered[k];
+  const byVar = {}; m.scorecard.points.forEach(p => (byVar[p.variable] = byVar[p.variable] || []).push(p));
+  el.innerHTML = `
+  <div class="row" style="align-items:center;margin-bottom:10px"><div><p class="h1">Scorecard</p><p class="lead mb0">Logistic regression on the binned variables, converted to points. Higher score = higher fraud risk. ${m.scorecard.base} points = odds ${m.scorecard.base_odds}; +${m.scorecard.pdo} points doubles the odds.</p></div>
+    <div style="flex:none" class="seg">${Object.entries(D.models).map(([kk, v]) => `<button data-m="${kk}" class="${kk === k ? "on" : ""}">${v.name}</button>`).join("")}</div></div>
+  <div class="kpis"><div class="kpi"><b>${pct(P.train.gini)}</b><small>Gini · train</small></div><div class="kpi good"><b>${pct(P.oot.gini)}</b><small>Gini · out-of-time</small></div>
+    <div class="kpi"><b>${pct(P.oot.ks)}</b><small>KS · OOT</small></div><div class="kpi"><b>${fmt(P.events_train)}</b><small>fraud · train</small></div><div class="kpi"><b>${fmt(P.events_oot)}</b><small>fraud · OOT</small></div>
+    <div class="kpi"><b>${m.selected.length}</b><small>variables</small></div></div>
+  <div class="row mt" style="align-items:flex-start">
+    <div class="card" style="flex:1.2"><h3>Points table</h3><p class="sub">PDO ${m.scorecard.pdo} · base ${m.scorecard.base}. Each authorization's score is the sum of its bins' points.</p>
+      <table class="t"><thead><tr><th>Variable</th><th>Bin</th><th class="num">WOE</th><th class="num">Points</th></tr></thead><tbody>
+      ${Object.entries(byVar).map(([v, rows]) => rows.map((r, i) => `<tr>${i === 0 ? `<td rowspan="${rows.length}" style="vertical-align:top"><code>${v}</code>${isNL(v) ? ' <span class="chip new">NEW</span>' : ""}</td>` : ""}<td>${esc(r.bin)}</td><td class="num">${r.woe.toFixed(3)}</td><td class="num"><b>${r.points}</b></td></tr>`).join("")).join("")}
+      </tbody></table></div>
+    <div style="flex:1">
+      <div class="chartbox"><h4>Out-of-time score distribution — all vs confirmed fraud (share of each)</h4>${scoreHist(m)}</div>
+      <div class="card mt"><h3>Promote</h3>
+        ${reg ? `<p class="sub">✓ Registered <code>${SCHEMA}.fraud_scorecard_${k.toLowerCase()}</code> version ${reg.v} · alias <b>@champion</b></p>
+          <div class="note">MLflow run, ABT version (Delta time travel), binning JSON and the points table are linked in lineage.</div>`
+        : `<p class="sub">Register this scorecard as a versioned model in Unity Catalog.</p>`}
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" id="sc-reg" ${reg ? "disabled" : ""}>${reg ? "✓ Registered" : "Register in Unity Catalog"}</button><button class="btn" id="sc-doc">Generate model documentation</button><button class="btn" id="sc-csv">Download CSV</button></div>
+      </div>
+      <div class="card"><h3>Model documentation (auto-generated)</h3><ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--ink2)">
+        <li>Population, target and performance window from <code>abt_runs</code></li><li>Variable definitions and plain-English prompts from <code>variable_registry</code></li>
+        <li>Binning decisions, including manual overrides and who made them</li><li>Train vs out-of-time performance, stability and score distribution</li><li>Lineage from Kafka topic / Oracle table to every model input</li></ul></div>
+    </div>
+  </div>`;
+  $$("[data-m]", el).forEach(b => b.onclick = () => { S.sc.model = b.dataset.m; renderModel(); });
+  $("#sc-reg").onclick = async () => { const btn = $("#sc-reg"); btn.innerHTML = '<span class="spin"></span>Logging to MLflow…'; await sleep(900); S.sc.registered[k] = { v: k === "A" ? 4 : 2 }; addObj("MODEL", `fraud_scorecard_${k.toLowerCase()}@champion`); if (Object.keys(S.sc.registered).length) markDone("model"); renderModel(); toast("Registered in Unity Catalog with alias @champion"); };
+  $("#sc-doc").onclick = () => toast("Model documentation draft written to the project volume (SR 11-7 template)");
+  $("#sc-csv").onclick = () => { const csv = "variable,bin,woe,points\n" + m.scorecard.points.map(p => `${p.variable},"${p.bin}",${p.woe},${p.points}`).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `scorecard_${k}.csv`; a.click(); };
+}
+function scoreHist(m) {
+  const e = m.hist.edges, A = m.hist.all, F = m.hist.fraud, sa = A.reduce((a, b) => a + b, 0), sf = F.reduce((a, b) => a + b, 0) || 1;
+  const W = 460, H = 190, pad = 30, bw = (W - pad - 10) / A.length, mx = Math.max(...A.map(x => x / sa), ...F.map(x => x / sf));
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${A.map((a, i) => { const ha = a / sa / mx * (H - 40), hf = F[i] / sf / mx * (H - 40); const x = pad + i * bw;
+    return `<rect x="${x + 1}" y="${H - 24 - ha}" width="${bw / 2 - 1}" height="${ha}" fill="#a7c4ec"/><rect x="${x + bw / 2}" y="${H - 24 - hf}" width="${bw / 2 - 1}" height="${hf}" fill="#f2a6a6"/>${i % 3 === 0 ? `<text x="${x}" y="${H - 10}" font-size="9" fill="#6b7280">${e[i]}</text>` : ""}`; }).join("")}
+    <rect x="${W - 150}" y="6" width="10" height="10" fill="#a7c4ec"/><text x="${W - 136}" y="15" font-size="10">all authorizations</text><rect x="${W - 150}" y="22" width="10" height="10" fill="#f2a6a6"/><text x="${W - 136}" y="31" font-size="10">confirmed fraud</text></svg>`;
+}
+
+/* =========================================================
+   6. STRATEGY & DEPLOY
+   ========================================================= */
+const OUTCOMES = { DECLINE: "dec", "STEP-UP": "rev", APPROVE: "app" };
+function defaults(k) {
+  const t = D.models[k].strategy;
+  const dec = (t.find(r => r.false_pos_ratio <= 1 && r.detection > 0) || t[t.length - 1]).cutoff;
+  const rev = Math.max(380, dec - 60);
+  return { dec, rev };
+}
+function cutRow(k, c) { return D.models[k].strategy.find(r => r.cutoff === c) || D.models[k].strategy[0]; }
+function decide(k, score) { const c = S.dep.cut[k]; return score >= c.dec ? "DECLINE" : score >= c.rev ? "STEP-UP" : "APPROVE"; }
+function scoreRecord(k, rec) {
+  const spec = D.models[k].spec, parts = {};
+  for (const [v, s] of Object.entries(spec)) {
+    const x = rec[v]; let p;
+    if (x == null || x === "" || Number.isNaN(x)) p = s.missing_points;
+    else if (s.type === "categorical") { const i = s.cats.findIndex(c => c.includes(String(x))); p = i >= 0 ? s.points[i] : s.missing_points; }
+    else { let i = 0; while (i < s.splits.length && +x >= s.splits[i]) i++; p = s.points[i]; }
+    parts[v] = p;
+  }
+  return { score: Object.values(parts).reduce((a, b) => a + b, 0), parts };
+}
+function renderDeploy() {
+  ["A", "B"].forEach(k => { if (!S.dep.cut[k]) S.dep.cut[k] = defaults(k); });
+  const el = $("#tab-deploy");
+  el.innerHTML = `<p class="h1">Strategy, production mapping and deployment</p>
+  <p class="lead">Combine the models into one decision, check what changes in production, and publish it as an API the authorization engine calls.</p>
+  <div class="subtabs">${[["strategy", "Decision strategy"], ["prod", "Dev → Prod & impact"], ["api", "Deploy & test API"]].map(([k, l]) => `<button data-sub="${k}" class="${S.dep.sub === k ? "on" : ""}">${l}</button>`).join("")}</div>
+  <div id="dep-body"></div>`;
+  $$("[data-sub]", el).forEach(b => b.onclick = () => { S.dep.sub = b.dataset.sub; renderDeploy(); });
+  ({ strategy: depStrategy, prod: depProd, api: depAPI })[S.dep.sub]();
+}
+function depStrategy() {
+  const b = $("#dep-body");
+  const branch = (k, cond) => { const m = D.models[k], c = S.dep.cut[k], d = cutRow(k, c.dec), r = cutRow(k, c.rev);
+    return `<div class="node" style="flex:1"><div class="cond">${cond}</div><h5 style="margin-top:6px">${m.name}</h5><div class="note">Gini OOT ${pct(m.performance.oot.gini)} · <code>fraud_scorecard_${k.toLowerCase()}@champion</code></div>
+      <label class="f mt">Decline if score ≥ <b>${c.dec}</b></label><input type="range" class="slider" min="380" max="800" step="20" value="${c.dec}" data-c="${k}:dec">
+      <label class="f">Step-up (3DS / OTP) if score ≥ <b>${c.rev}</b></label><input type="range" class="slider" min="380" max="800" step="20" value="${c.rev}" data-c="${k}:rev">
+      <div class="outcome dec"><span>DECLINE · score ≥ ${c.dec}</span><span>${pct(d.alert_rate, 2)} of auths · catches ${pct(d.detection, 0)}</span></div>
+      <div class="outcome rev"><span>STEP-UP · ${c.rev}–${c.dec - 1}</span><span>${pct(r.alert_rate - d.alert_rate, 2)} of auths · +${pct(r.detection - d.detection, 0)}</span></div>
+      <div class="outcome app"><span>APPROVE · &lt; ${c.rev}</span><span>${pct(1 - r.alert_rate, 2)} of auths</span></div>
+      <div class="note mt">False positives per caught fraud at decline: <b>${d.false_pos_ratio}</b></div></div>`; };
+  const tot = ["A", "B"].map(k => { const m = D.models[k], d = cutRow(k, S.dep.cut[k].dec), r = cutRow(k, S.dep.cut[k].rev); return { n: m.performance.n_oot, f: m.performance.events_oot, dA: d.alerts, dF: d.fraud_caught, rA: r.alerts, rF: r.fraud_caught, usd: r.fraud_usd_caught }; });
+  const T = tot.reduce((a, x) => { Object.keys(x).forEach(k => a[k] = (a[k] || 0) + x[k]); return a; }, {});
+  b.innerHTML = `<div class="card"><h3>Payment fraud strategy v3 <span class="chip m">draft</span></h3><p class="sub">Backtested on the out-of-time month (${fmt(T.n)} authorizations, ${fmt(T.f)} confirmed fraud). Move the sliders: the impact recalculates from the scored OOT data.</p>
+    <div class="tree"><div class="node root" style="flex:.55;display:flex;flex-direction:column;justify-content:center"><h5>Authorization request</h5><div class="cond">POST /decision</div><div class="note mt">Online features from Lakebase · model features in the payload</div></div>
+      <div class="vline"></div>${branch("A", "IF channel = 'CNP'")}${branch("B", "ELSE (channel = 'CP')")}</div></div>
+  <div class="card"><h3>Backtest — strategy total (out-of-time)</h3>
+    <div class="kpis"><div class="kpi good"><b>${pct(T.rF / T.f, 0)}</b><small>fraud stopped or challenged</small></div><div class="kpi"><b>${pct(T.dF / T.f, 0)}</b><small>declined outright</small></div>
+    <div class="kpi"><b>${pct(T.rA / T.n, 2)}</b><small>auths challenged or declined</small></div><div class="kpi"><b>${((T.dA - T.dF) / Math.max(T.dF, 1)).toFixed(1)}</b><small>false declines per fraud</small></div>
+    <div class="kpi"><b>$${fmt(T.usd)}</b><small>fraud $ intercepted (1 month, demo data)</small></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn g" id="st-save">Save strategy v3</button><button class="btn" id="st-ab">Run as challenger (shadow mode)</button></div></div>`;
+  $$("[data-c]", b).forEach(s => s.oninput = () => { const [k, w] = s.dataset.c.split(":"); S.dep.cut[k][w] = +s.value; if (S.dep.cut[k].rev > S.dep.cut[k].dec) S.dep.cut[k][w === "dec" ? "rev" : "dec"] = +s.value; depStrategy(); });
+  $("#st-save").onclick = () => { addObj("STRAT", "payment_fraud_strategy_v3"); toast("Strategy v3 saved as a versioned config in Unity Catalog"); };
+  $("#st-ab").onclick = () => toast("v3 will score live traffic in shadow mode next to v2 · no customer impact");
+}
+const MAPPING = [["txn_id", "AUTH_ID"], ["card_token", "CARD_TKN"], ["customer_id", "CUST_NO"], ["txn_ts", "AUTH_TS"], ["amount_usd", "TXN_AMT"], ["mcc", "MCC_CD"],
+  ["merchant_id", "MERCH_ID"], ["merchant_state", "MERCH_ST"], ["channel", "POS_IND ('E' → CNP, 'P' → CP)"], ["device_id", "DEV_ID"], ["terminal_id", "TERM_ID"], ["auth_response", "RESP_CD"]];
+function depProd() {
+  const b = $("#dep-body"), v = S.dep.impactVar;
+  const uses = k => D.models[k].selected.includes(v);
+  const cands = [...new Set([...D.models.A.selected, ...D.models.B.selected, ...D.nl_variables.map(x => x.name)])];
+  b.innerHTML = `<div class="row" style="align-items:flex-start">
+  <div class="card" style="flex:1"><h3>Production mapping — no recoding</h3><p class="sub">Production authorizations land from Oracle with different names. Genie proposed this mapping from Unity Catalog metadata; a data steward approved it. The variables run unchanged on top of it.</p>
+    <table class="t"><thead><tr><th>Logical (dev)</th><th>Production <code>prod_txn_auth</code></th><th>Status</th></tr></thead>
+    <tbody>${MAPPING.map(([a, p]) => `<tr><td><code>${a}</code></td><td><code>${p}</code></td><td><span class="chip s">approved</span></td></tr>`).join("")}</tbody></table>
+    <div class="genie mt"><div class="av">✓</div><div class="bubble" style="background:var(--green-l);border-color:#bfe3c8"><b>Validated:</b> features computed through the mapping match development on all ${fmt(D.sources.card_authorizations.rows)} authorizations — <b>0 rows differ</b> (notebook 05).</div></div>
+  </div>
+  <div class="card" style="flex:1"><h3>Impact analysis</h3><p class="sub">What depends on a variable before anyone changes it.</p>
+    <label class="f">Variable</label><select class="inp" id="imp-var">${cands.map(c => `<option ${c === v ? "selected" : ""}>${c}</option>`).join("")}</select>
+    <table class="t mt"><thead><tr><th>Consumer</th><th>Type</th><th>Impact</th></tr></thead><tbody>
+      <tr><td><code>fraud_scorecard_a@champion</code></td><td>Model</td><td>${uses("A") ? `<span class="flag r">input · ${D.models.A.spec[v] ? `${Math.min(...D.models.A.spec[v].points)}–${Math.max(...D.models.A.spec[v].points)} pts` : ""}</span>` : '<span class="muted">not used</span>'}</td></tr>
+      <tr><td><code>fraud_scorecard_b@champion</code></td><td>Model</td><td>${uses("B") ? `<span class="flag r">input · ${D.models.B.spec[v] ? `${Math.min(...D.models.B.spec[v].points)}–${Math.max(...D.models.B.spec[v].points)} pts` : ""}</span>` : '<span class="muted">not used</span>'}</td></tr>
+      <tr><td><code>payment_fraud_strategy_v3</code></td><td>Strategy</td><td>${uses("A") || uses("B") ? '<span class="flag">via model score</span>' : '<span class="muted">not used</span>'}</td></tr>
+      <tr><td><code>fs_card_realtime</code> (Lakebase)</td><td>Online feature</td><td><span class="flag">refreshed by stream</span></td></tr>
+      <tr><td>Fraud ops dashboard · Genie space</td><td>BI</td><td><span class="muted">reads column</span></td></tr>
+    </tbody></table>
+    <p class="note">Lineage comes from Unity Catalog: Kafka topic / Oracle table → source table → feature → model → endpoint.</p></div>
+  </div>`;
+  $("#imp-var").onchange = e => { S.dep.impactVar = e.target.value; depProd(); };
+}
+function depAPI() {
+  const b = $("#dep-body"); const samples = [...D.samples.A.map(s => ({ ...s, _m: "A" })), ...D.samples.B.map(s => ({ ...s, _m: "B" }))];
+  const s = samples[S.dep.sample]; const payload = { ...s }; delete payload._m; delete payload.target_fraud; delete payload.target_fraud_type;
+  b.innerHTML = `<div class="grid3">
+    <div class="card mb0"><h3>Model Serving endpoint</h3><p class="sub mb0"><code>riskbricks-fraud-decision</code> · <span class="chip s">Ready</span><br>Strategy v3 + scorecards A and B · scale-to-zero off · p50 ≈ 35 ms</p></div>
+    <div class="card mb0"><h3>Online features (Lakebase)</h3><p class="sub mb0"><code>fs_card_realtime</code> synced table · <span class="chip s">Synced</span><br>Velocity variables updated by the stream in seconds; the decision API looks them up by card_token</p></div>
+    <div class="card mb0"><h3>Batch & precomputed</h3><p class="sub mb0"><code>riskbricks_daily_profiles</code> job · <span class="chip s">Scheduled 02:00</span><br>Profile variables precomputed for engines that call out (e.g. FICO / SAS) or read a table</p></div>
+  </div>
+  <div class="row mt" style="align-items:flex-start">
+    <div class="card" style="flex:1"><h3>Test the decision API</h3>
+      <label class="f">Sample authorization (out-of-time data)</label>
+      <select class="inp" id="api-s">${samples.map((x, i) => `<option value="${i}" ${i === S.dep.sample ? "selected" : ""}>${x.channel} · ${x.txn_id} · ${x.target_fraud ? "confirmed fraud (" + x.target_fraud_type.replace(/_/g, " ") + ")" : "legitimate"}</option>`).join("")}</select>
+      <label class="f mt">POST /serving-endpoints/riskbricks-fraud-decision/invocations</label>
+      <textarea class="inp mono" id="api-body" rows="13" style="font-size:12px">${esc(JSON.stringify({ dataframe_records: [payload] }, null, 2))}</textarea>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn p" id="api-send">Send →</button><button class="btn" id="api-curl">Copy as curl</button></div></div>
+    <div class="card api-resp" style="flex:1"><h3>Response</h3><div id="api-out" class="muted">Send a request to see the decision.</div></div>
+  </div>`;
+  $("#api-s").onchange = e => { S.dep.sample = +e.target.value; depAPI(); };
+  $("#api-curl").onclick = () => { navigator.clipboard?.writeText(`curl -X POST "$DATABRICKS_HOST/serving-endpoints/riskbricks-fraud-decision/invocations" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '${$("#api-body").value.replace(/\s+/g, " ")}'`); toast("curl copied"); };
+  $("#api-send").onclick = async () => {
+    let rec; try { rec = JSON.parse($("#api-body").value).dataframe_records[0]; } catch (e) { return toast("Invalid JSON"); }
+    const out = $("#api-out"); out.innerHTML = '<span class="spin" style="border-color:#1f5fbf;border-right-color:transparent"></span> calling endpoint…'; await sleep(350);
+    const k = rec.channel === "CP" ? "B" : "A", r = scoreRecord(k, rec), dec = decide(k, r.score);
+    const top = Object.entries(r.parts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const lat = 24 + Math.round(Math.random() * 18);
+    const resp = { decision: dec, model: `fraud_scorecard_${k.toLowerCase()}@champion`, strategy: "payment_fraud_strategy_v3", score: r.score,
+      thresholds: S.dep.cut[k], reason_codes: top.map(([v, p]) => ({ variable: v, value: rec[v], points: p })), latency_ms: lat };
+    out.innerHTML = `<div class="big-dec" style="color:${dec === "DECLINE" ? "var(--red)" : dec === "STEP-UP" ? "var(--amber)" : "var(--green)"}">${dec}</div>
+      <div class="note">score <b>${r.score}</b> · ${D.models[k].name} · ${lat} ms</div><pre class="code mt">${hl(JSON.stringify(resp, null, 2))}</pre>`;
+    markDone("deploy");
+  };
+}
+
+const RENDER = { sources: renderSources, variables: renderVariables, abt: renderABT, fe: renderFE, model: renderModel, deploy: renderDeploy };
+
+/* ---------------- boot ---------------- */
+(async function boot() {
+  D = window.DEMO_DATA || await (await fetch("data/demo.json")).json();
+  renderShell(); renderSources();
+  const h = location.hash.replace("#", ""); if (RENDER[h]) go(h);
+})();
+
+</script>
+</body>
+</html>

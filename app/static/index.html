@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskBricks — Fraud Decisioning Studio</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">RB</div>
+  <div class="appname">RiskBricks <span>Fraud Decisioning Studio</span></div>
+  <div class="ctx">
+    <span class="pill db"><span class="dot"></span>Databricks · <b id="ctx-schema">main.riskbricks_demo</b></span>
+    <span class="pill">Serverless SQL warehouse · running</span>
+    <span class="pill">Unity Catalog governed</span>
+  </div>
+  <div class="by">by <b>Solution Bricks</b> · Databricks partner</div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="proj">
+      <div class="badge">PF</div>
+      <div><b>Payment Fraud — Mastercard</b><small>Owner: risk_ds_team</small></div>
+    </div>
+    <div class="side-h">WORKFLOW</div>
+    <ol class="steps" id="steps"></ol>
+    <div class="side-h">ACTIVE OBJECTS</div>
+    <div class="objs" id="objs"></div>
+    <div class="side-foot">
+      <div class="genie-note"><b>Genie</b> writes the SQL. Databricks computes it. Unity Catalog governs it.</div>
+    </div>
+  </aside>
+
+  <main>
+    <nav class="tabs" id="tabs"></nav>
+    <section class="tab" id="tab-sources"></section>
+    <section class="tab" id="tab-variables"></section>
+    <section class="tab" id="tab-abt"></section>
+    <section class="tab" id="tab-fe"></section>
+    <section class="tab" id="tab-model"></section>
+    <section class="tab" id="tab-deploy"></section>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
